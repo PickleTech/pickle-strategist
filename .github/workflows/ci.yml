@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck install.sh tests/install_test.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: claude plugin validate .
+      - run: claude plugin validate ./plugin
+
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Ubuntu starts without uv, so the installer installs it; macOS has it.
+        include:
+          - os: ubuntu-latest
+            uv: false
+          - os: macos-latest
+            uv: true
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code
+      - if: matrix.uv
+        uses: astral-sh/setup-uv@v6
+      - name: Remove any preinstalled uv
+        if: ${{ !matrix.uv }}
+        run: |
+          for path in $(which -a uv uvx 2>/dev/null); do sudo rm -f "$path"; done
+          ! command -v uv
+      - run: bash tests/install_test.sh

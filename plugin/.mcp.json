@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pickle-strategist": {
+      "command": "pickle-strategist",
+      "args": ["mcp"]
+    }
+  }
+}

@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Install Pickle's strategist tools:
+#
+#   curl -fsSL https://pickle-tech.com/get-pickle | bash
+#
+# 1. Checks that Claude Code is installed, and stops with a link if not.
+# 2. Installs uv (https://docs.astral.sh/uv/) if it is missing.
+# 3. Installs the pickle-strategist command (PyPI: pickle-strategy-sdk) as a uv tool.
+# 4. Adds the Pickle plugin marketplace to Claude Code and installs the
+#    pickle-strategist plugin (skills, commands and the local MCP server).
+#
+# Running it again upgrades everything. It never asks for a password and never
+# writes outside your home directory.
+#
+# Settings, for testing or pinning (all optional):
+#   PICKLE_SDK_SPEC        what `uv tool install` installs (default: pickle-strategy-sdk)
+#   PICKLE_MARKETPLACE     the plugin marketplace (default: PickleTech/pickle-strategist)
+#   PICKLE_SKIP_PLUGIN=1   install the command only, not the Claude plugin
+
+# Everything is inside main, which runs only once the whole script has
+# downloaded: a cut-off download cannot run half an installer.
+main() {
+  set -euo pipefail
+
+  local sdk_spec="${PICKLE_SDK_SPEC:-pickle-strategy-sdk}"
+  local marketplace="${PICKLE_MARKETPLACE:-PickleTech/pickle-strategist}"
+  local marketplace_name="pickle"
+  local plugin="pickle-strategist@${marketplace_name}"
+
+  say "Installing Pickle's strategist tools."
+
+  case "$(uname -s)" in
+    Darwin | Linux) ;;
+    *) fail "This installer supports macOS and Linux. On Windows, run it in WSL." ;;
+  esac
+
+  # 1. Claude Code.
+  if ! command -v claude >/dev/null 2>&1; then
+    fail "$(
+      cat <<'TEXT'
+Claude Code is not installed (no `claude` command on your PATH).
+Install it first, then run this installer again:
+
+    curl -fsSL https://claude.ai/install.sh | bash
+
+More: https://code.claude.com/docs/en/setup
+TEXT
+    )"
+  fi
+  say "Found Claude Code: $(claude --version 2>/dev/null | head -n 1)"
+
+  # 2. uv.
+  if ! command -v uv >/dev/null 2>&1; then
+    say "Installing uv..."
+    need curl
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="${HOME}/.local/bin:${HOME}/.cargo/bin:${PATH}"
+    command -v uv >/dev/null 2>&1 || fail "uv was installed but is not on PATH; open a new terminal and run this again."
+  fi
+  say "Found uv: $(uv --version)"
+
+  # 3. The pickle-strategist command. uv fetches a Python 3.13 if there is none.
+  say "Installing the pickle-strategist command (${sdk_spec})..."
+  uv tool install --upgrade --python '>=3.13' "${sdk_spec}"
+  local tool_bin
+  tool_bin="$(uv tool dir --bin)"
+  export PATH="${tool_bin}:${PATH}"
+  command -v pickle-strategist >/dev/null 2>&1 || fail "pickle-strategist did not install into ${tool_bin}."
+  uv tool update-shell >/dev/null 2>&1 || true
+
+  # 4. The Claude plugin.
+  if [ "${PICKLE_SKIP_PLUGIN:-0}" = "1" ]; then
+    say "Skipping the Claude plugin (PICKLE_SKIP_PLUGIN=1)."
+  else
+    say "Adding the Pickle plugin to Claude Code..."
+    # The marketplace is public: HTTPS works without a GitHub SSH key.
+    export CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1
+    if claude plugin marketplace list 2>/dev/null | grep -qE "(^|[^[:alnum:]_-])${marketplace_name}([^[:alnum:]_-]|$)"; then
+      claude plugin marketplace update "${marketplace_name}"
+    else
+      claude plugin marketplace add "${marketplace}"
+    fi
+    if claude plugin list 2>/dev/null | grep -q "${plugin}"; then
+      claude plugin update "${plugin}" || true
+    else
+      claude plugin install "${plugin}" --scope user
+    fi
+  fi
+
+  cat <<TEXT
+
+Pickle's strategist tools are installed.
+
+  $(pickle-strategist --version 2>/dev/null || true)
+
+Start a project and open it in Claude Code:
+
+    pickle-strategist new my-firm
+    cd my-firm
+    claude
+
+Then ask Claude to write your first strategy, or run /pickle-strategist:test.
+The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md
+TEXT
+  case ":${PATH_BEFORE_INSTALL}:" in
+    *":${tool_bin}:"*) ;;
+    *) printf '\nOpen a new terminal (or add %s to your PATH) to use pickle-strategist.\n' "${tool_bin}" ;;
+  esac
+}
+
+say() { printf '==> %s\n' "$*"; }
+
+fail() {
+  printf '\nError: %s\n' "$*" >&2
+  exit 1
+}
+
+need() {
+  command -v "$1" >/dev/null 2>&1 || fail "this installer needs \`$1\`."
+}
+
+PATH_BEFORE_INSTALL="${PATH}"
+main "$@"

@@ -1,0 +1,118 @@
+# Becoming a Pickle strategist
+
+Pickle runs investment strategies for investors' brokerage accounts. A
+**strategist** writes strategies; Pickle calls them on a schedule with an
+investor's account snapshot, receives the trades to make, executes them at the
+broker, and sends back what happened. Your code never touches a broker or an
+investor's credentials.
+
+This guide takes you from nothing to a strategy Pickle can call, with Claude
+Code doing most of the typing. Pickle trades **paper (simulated) accounts
+only** for now.
+
+## 1. Install
+
+You need macOS or Linux (Windows: use WSL) and
+[Claude Code](https://code.claude.com/docs/en/setup). Then:
+
+```sh
+curl -fsSL https://pickle-tech.com/get-pickle | bash
+```
+
+The installer checks Claude Code is there, installs
+[uv](https://docs.astral.sh/uv/) if needed, installs the `pickle-strategist`
+command (the [`pickle-strategy-sdk`](https://pypi.org/project/pickle-strategy-sdk/)
+package, with its own Python 3.13), and adds the **Pickle strategist** plugin
+to Claude Code. Run it again any time to upgrade. You can read the script
+first: [install.sh](../install.sh).
+
+## 2. Create your project
+
+```sh
+pickle-strategist new my-firm     # your short lowercase strategist name
+cd my-firm
+claude
+```
+
+`new` creates:
+
+| Path | What it is |
+| :- | :- |
+| `pickle-strategist.toml` | Your strategist name, public key, and the list of strategies |
+| `strategies/first.py` | Your first strategy, which trades nothing yet |
+| `tests/test_first.py` | Its test, against the contract's example requests |
+| `CLAUDE.md` | Rules for Claude in this project |
+
+It also creates your signing key in `~/.config/pickle-strategist/my-firm.key`.
+That file is how Pickle knows a request comes from you. **Back it up, and
+never commit or share it.** The project holds only the public half.
+
+## 3. Write a strategy with Claude
+
+In Claude Code, describe what you want, for example:
+
+> Make `first` keep 60% of the account in VTI and 40% in BND, rebalancing when
+> either drifts more than 5 points, with the drift threshold as a setting.
+
+The plugin gives Claude the SDK's guide, the contract's example requests and
+the project's checks through the local `pickle-strategist` MCP server, and
+the `pickle-strategy` skill tells it the rules a strategy follows. Claude
+runs the checks after each change.
+
+Slash commands:
+
+| Command | Does |
+| :- | :- |
+| `/pickle-strategist:new NAME` | Create a project (outside one) |
+| `/pickle-strategist:add NAME [what it does]` | Add a strategy, its test and its catalog entry |
+| `/pickle-strategist:test` | Check every strategy and the catalog, and run your tests |
+| `/pickle-strategist:serve` | How to serve your strategies to Pickle |
+| `/pickle-strategist:register` | Register with Pickle (see step 5) |
+
+The same, without Claude:
+
+```sh
+uv run pickle-strategist add second   # a new strategy
+uv run pickle-strategist test         # every strategy against the golden requests
+uv run pytest                         # your own tests
+```
+
+## 4. Serve
+
+```sh
+uv run pickle-strategist serve --pickle-signature
+```
+
+This serves every strategy at `/<name>/strategy` and the catalog at
+`GET /catalog` on `127.0.0.1:8000`, and refuses any call Pickle did not sign.
+Pickle must reach it over public HTTPS: put it behind your own host name
+(pass that name with `--public-host`), or ask for a Pickle tunnel when you
+register.
+
+## 5. Register
+
+> Registration is opening soon. Until your `pickle-strategist` has a
+> `register` command (`pickle-strategist --help`), steps 1 to 4 are
+> everything you can do; rerun the installer to upgrade.
+
+Ask Claude to register (`/pickle-strategist:register`), or run
+`pickle-strategist register`. You give your server's address (or ask for a
+tunnel), a contact email and your invite code. Pickle then checks, without a
+person: that it can reach your server, that your catalog is valid, and that a
+signed test request gets a valid answer. Then:
+
+- `pickle-strategist status` shows your registration and its checks.
+- `pickle-strategist sandbox` has Pickle call your server as it will for
+  real, with a fake account, and shows the request, your ticket and the
+  simulated execution.
+
+## 6. Investors
+
+Once approved, you name your investors and each connects their own IBKR paper
+login, entered only in Pickle's web form. You never handle an investor's
+password, and neither does Claude.
+
+## Getting help
+
+Ask Claude in your project; it can read the SDK's full guide. Report problems
+at [PickleTech/pickle-strategist issues](https://github.com/PickleTech/pickle-strategist/issues).
