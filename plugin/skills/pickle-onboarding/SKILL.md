@@ -20,14 +20,23 @@ showing the result. Stop at a step that fails and fix it first.
 4. **Test.** Run the `test_project` and `run_pytest` tools until both pass.
 5. **Serve.** `uv run pickle-strategist serve --pickle-signature` serves every
    strategy and the catalog on 127.0.0.1:8000, accepting only calls signed by
-   Pickle. Pickle must reach it over public HTTPS: either the user's own host
-   name (pass it with `--public-host`), or a Pickle tunnel offered at
-   registration.
+   Pickle. Pickle must reach it over public HTTPS. Ask which applies:
+   - **Their own public host name** (a server or a proxy they run): serve
+     with `--public-host HOST` and register with `--endpoint https://HOST`.
+   - **A laptop or any machine that is not public:** register with
+     `--tunnel` (no `--endpoint`), then serve with
+     `uv run pickle-strategist serve --pickle-signature --tunnel`, which runs
+     Pickle's tunnel beside the server. It needs `cloudflared` on PATH
+     (`brew install cloudflared` on a Mac; Linux packages at
+     https://pkg.cloudflare.com). A tunnelled server serves paper accounts
+     only, and misses runs while the laptop sleeps.
+   Serving runs until stopped, so give the user the command to run in their
+   own terminal rather than running it yourself.
 6. **Register.** Use the `pickle_command` tool with `command: "register"`
-   (see `pickle-strategist register --help` for its arguments: the endpoint,
-   a contact email, an invite code, and `--tunnel` for a server that is not
-   public). If the tool says the SDK does not have `register` yet, tell the
-   user registration opens soon and that everything up to step 5 is done.
+   and `args` such as `["--endpoint", "https://HOST", "--email", EMAIL,
+   "--invite", CODE]`, or `["--tunnel", "--email", EMAIL, "--invite", CODE]`
+   (see `pickle-strategist register --help`). If the tool says the SDK does
+   not have `register` yet, tell the user to rerun the installer to upgrade.
 7. **Sandbox.** Once registered, `pickle_command` with `command: "sandbox"`
    has Pickle call the endpoint with a fake account, as it will for real, and
    shows the ticket and the execution. `status` shows the registration.
@@ -35,6 +44,9 @@ showing the result. Stop at a step that fails and fix it first.
    the strategist's deployments (which investors' accounts run which
    strategy), and `command: "executions"` with the deployment id (and
    optionally an execution id) shows what Pickle ran and traded.
+
+If the strategist's key is ever exposed, `pickle-strategist key rotate` (run
+by the user in their terminal) registers a new key, signed by the old one.
 
 Pickle trades paper (simulated) accounts only until live trading opens. Never
 ask the user for a broker password: investors enter theirs only in Pickle's
