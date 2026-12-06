@@ -38,8 +38,10 @@ claude</pre>
 
     <h2>4. Ask Claude to build your strategy</h2>
     <p>Describe what it should do, for example:</p>
-    <pre>Make `first` keep 60% of the account in VTI and 40% in BND,
-rebalancing when either drifts more than 5 points.</pre>
+    <pre>This is a Pickle strategy project. Make my `first` strategy keep
+60% of the account in VTI and 40% in BND, rebalancing when
+either drifts more than 5 points.</pre>
+    <p class="note">Run <code class="inline">claude</code> from inside the project folder. The <code class="inline">CLAUDE.md</code> that <code class="inline">new</code> wrote there, and the Pickle plugin, tell Claude it's working on a Pickle strategy. <code class="inline">first</code> is the empty starter strategy <code class="inline">new</code> created.</p>
     <p>Claude writes it, then checks it against Pickle's contract with <code class="inline">/pickle-strategist:test</code>. When you're ready, <code class="inline">/pickle-strategist:serve</code> and <code class="inline">/pickle-strategist:register</code> walk you through serving it and registering with Pickle.</p>
 
     <p><a class="button" href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md">Read the full guide</a></p>

@@ -55,8 +55,13 @@ never commit or share it.** The project holds only the public half.
 
 In Claude Code, describe what you want, for example:
 
-> Make `first` keep 60% of the account in VTI and 40% in BND, rebalancing when
-> either drifts more than 5 points, with the drift threshold as a setting.
+> This is a Pickle strategy project. Make my `first` strategy keep 60% of the
+> account in VTI and 40% in BND, rebalancing when either drifts more than 5
+> points, with the drift threshold as a setting.
+
+`first` is the empty starter strategy that `new` created. Start `claude` from
+inside the project folder: the `CLAUDE.md` that `new` wrote there, together
+with the plugin, tells Claude it's working on a Pickle strategy.
 
 The plugin gives Claude the SDK's guide, the contract's example requests and
 the project's checks through the local `pickle-strategist` MCP server, and
