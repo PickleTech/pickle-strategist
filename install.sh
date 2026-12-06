@@ -135,7 +135,7 @@ Start a project and open it in Claude Code:
     claude
 
 Then ask Claude to write your first strategy, or run /pickle-strategist:test.
-The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md${tunnel_hint}
+The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md${tunnel_hint}
 TEXT
   case ":${PATH_BEFORE_INSTALL}:" in
     *":${tool_bin}:"*) ;;

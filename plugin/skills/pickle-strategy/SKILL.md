@@ -23,7 +23,7 @@ never talks to a broker itself.
 - One strategy per module in `strategies/`, a function decorated with
   `@strategy_service` that takes a `TicketRequest` and returns a `TradeTicket`.
 - Add a strategy only with the `add_strategy` tool (or
-  `uv run pickle-strategist add NAME`). Never edit the `[[strategies]]` list in
+  `pickle-strategist add NAME`). Never edit the `[[strategies]]` list in
   `pickle-strategist.toml` by hand.
 - The ticket must answer its request: `request_id=request.request_id`, a new
   `ticket_id` from `new_ticket_id()`, and `schema_version=request.schema_version`.

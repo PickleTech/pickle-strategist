@@ -53,7 +53,7 @@ cd "$name"
 echo "project: $work/$name"
 
 say "Test the starter strategy"
-uv run pickle-strategist test || fail "pickle-strategist test failed"
+pickle-strategist test || fail "pickle-strategist test failed"
 uv run pytest -q || fail "the project's own tests failed"
 
 say "Register with a tunnel"
@@ -63,7 +63,7 @@ pickle-strategist "${args[@]}" || fail "register failed (its message says why)"
 
 say "Serve through the tunnel"
 log="$work/serve.log"
-uv run pickle-strategist serve --pickle-signature --tunnel >"$log" 2>&1 &
+pickle-strategist serve --pickle-signature --tunnel >"$log" 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 sleep 15

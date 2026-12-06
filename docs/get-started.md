@@ -75,21 +75,26 @@ Slash commands:
 | `/pickle-strategist:new NAME` | Create a project (outside one) |
 | `/pickle-strategist:add NAME [what it does]` | Add a strategy, its test and its catalog entry |
 | `/pickle-strategist:test` | Check every strategy and the catalog, and run your tests |
-| `/pickle-strategist:serve` | How to serve your strategies to Pickle |
-| `/pickle-strategist:register` | Register with Pickle (see step 5) |
+| `/pickle-strategist:register --tunnel --email EMAIL [--invite CODE]` | Register with Pickle (see step 5) |
+| `/pickle-strategist:serve --tunnel` | The command that serves your strategies to Pickle |
+| `/pickle-strategist:sandbox` | Pickle's checks, then a sandbox run once approved |
 
 The same, without Claude:
 
 ```sh
-uv run pickle-strategist add second   # a new strategy
-uv run pickle-strategist test         # every strategy against the golden requests
-uv run pytest                         # your own tests
+pickle-strategist add second   # a new strategy
+pickle-strategist test         # every strategy against the golden requests
+uv run pytest                  # your own tests
 ```
+
+Inside a project, `pickle-strategist test`, `add` and `serve` run themselves in
+the project's own environment (its `.venv`), so you never need `uv run` for
+them.
 
 ## 4. Serve
 
 ```sh
-uv run pickle-strategist serve --pickle-signature
+pickle-strategist serve --pickle-signature
 ```
 
 This serves every strategy at `/<name>/strategy` and the catalog at
@@ -100,7 +105,7 @@ Pickle must reach it over public HTTPS, in one of two ways:
   pass it with `--public-host HOST`.
 - **A Pickle tunnel**, for a laptop or any machine that is not public.
   Register with `--tunnel` (step 5), then serve with
-  `uv run pickle-strategist serve --pickle-signature --tunnel`. This needs
+  `pickle-strategist serve --pickle-signature --tunnel`. This needs
   [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
   (`brew install cloudflared` on a Mac). A tunnelled server serves paper
   accounts only, and misses runs while your machine sleeps.
@@ -116,14 +121,14 @@ one, a person at Pickle approves you). On a laptop, with a tunnel:
 
 ```sh
 pickle-strategist register --tunnel --email you@example.com --invite YOUR-CODE
-uv run pickle-strategist serve --pickle-signature --tunnel    # leave it running
+pickle-strategist serve --pickle-signature --tunnel    # leave it running
 ```
 
 On your own public host:
 
 ```sh
 pickle-strategist register --endpoint https://your-host --email you@example.com --invite YOUR-CODE
-uv run pickle-strategist serve --pickle-signature --public-host your-host
+pickle-strategist serve --pickle-signature --public-host your-host
 ```
 
 Within about five minutes Pickle checks, without a person: that it can reach
