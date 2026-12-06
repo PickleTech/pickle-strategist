@@ -20,14 +20,14 @@ showing the result. Stop at a step that fails and fix it first.
 3. **First strategy.** Ask what the strategy should do, then write it with
    the `pickle-strategy` skill.
 4. **Test.** Run the `test_project` and `run_pytest` tools until both pass.
-5. **Serve.** `uv run pickle-strategist serve --pickle-signature` serves every
+5. **Serve.** `pickle-strategist serve --pickle-signature` serves every
    strategy and the catalog on 127.0.0.1:8000, accepting only calls signed by
    Pickle. Pickle must reach it over public HTTPS. Ask which applies:
    - **Their own public host name** (a server or a proxy they run): serve
      with `--public-host HOST` and register with `--endpoint https://HOST`.
    - **A laptop or any machine that is not public:** register with
      `--tunnel` (no `--endpoint`), then serve with
-     `uv run pickle-strategist serve --pickle-signature --tunnel`, which runs
+     `pickle-strategist serve --pickle-signature --tunnel`, which runs
      Pickle's tunnel beside the server. It needs `cloudflared` on PATH
      (`brew install cloudflared` on a Mac; Linux packages at
      https://pkg.cloudflare.com). A tunnelled server serves paper accounts

@@ -8,7 +8,7 @@ curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/i
 ```
 
 Or start at [pickle-tech.com/get-started](https://pickle-tech.com/get-started/), then read the
-[onboarding guide](docs/onboarding.md).
+[get-started guide](docs/get-started.md).
 
 ## What is here
 
@@ -18,7 +18,7 @@ Or start at [pickle-tech.com/get-started](https://pickle-tech.com/get-started/),
 | [`site/`](site) | The pickle-tech.com website, including `/get-started/` (Cloudflare Pages) |
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | The `pickle` Claude Code plugin marketplace |
 | [`plugin/`](plugin) | The `pickle-strategist` plugin: skills, slash commands, and the MCP server's configuration |
-| [`docs/onboarding.md`](docs/onboarding.md) | The onboarding guide |
+| [`docs/get-started.md`](docs/get-started.md) | The get-started guide |
 
 The `pickle-strategist` command and its MCP server (`pickle-strategist mcp`)
 are in the [`pickle-strategy-sdk`](https://pypi.org/project/pickle-strategy-sdk/)

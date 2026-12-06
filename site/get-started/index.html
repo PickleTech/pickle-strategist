@@ -12,7 +12,7 @@
     <a class="logo" href="/">pickle<span>.</span></a>
     <nav>
       <a href="/get-started/" aria-current="page">Get started</a>
-      <a href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md">Guide</a>
+      <a href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md">Guide</a>
       <a href="https://github.com/PickleTech/pickle-strategist">GitHub</a>
     </nav>
   </header>
@@ -42,19 +42,24 @@ claude</pre>
 60% of the account in VTI and 40% in BND, rebalancing when
 either drifts more than 5 points.</pre>
     <p class="note">Run <code class="inline">claude</code> from inside the project folder. The <code class="inline">CLAUDE.md</code> that <code class="inline">new</code> wrote there, and the Pickle plugin, tell Claude it's working on a Pickle strategy. <code class="inline">first</code> is the empty starter strategy <code class="inline">new</code> created.</p>
-    <p>Claude writes it, then checks it against Pickle's contract with <code class="inline">/pickle-strategist:test</code>.</p>
+    <p>Claude writes it, then checks it against Pickle's contract. Run the check yourself any time:</p>
+    <div class="command"><code>/pickle-strategist:test</code><button type="button" aria-label="Copy the test command">Copy</button></div>
 
-    <h2>5. Register and serve it</h2>
-    <p>On a laptop, Pickle reaches your server through a tunnel, which needs <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/">cloudflared</a> (<code class="inline">brew install cloudflared</code> on a Mac). Register once, with your email and the invite code Pickle sent you:</p>
-    <div class="command"><code>pickle-strategist register --tunnel --email you@example.com --invite YOUR-CODE</code><button type="button" aria-label="Copy the register command">Copy</button></div>
-    <p>Then start your server, in the project folder, and leave it running:</p>
-    <div class="command"><code>uv run pickle-strategist serve --pickle-signature --tunnel</code><button type="button" aria-label="Copy the serve command">Copy</button></div>
-    <p>In another terminal, in the same folder, follow along:</p>
-    <pre>pickle-strategist status     # your registration and Pickle's checks
-pickle-strategist sandbox    # Pickle calls your strategy with a fake account</pre>
-    <p class="note">Pickle checks a new registration within about five minutes. No invite code? Leave out <code class="inline">--invite</code> and Pickle approves it by hand. On your own public server, use <code class="inline">--endpoint https://your-host</code> instead of <code class="inline">--tunnel</code>, and serve with <code class="inline">--public-host your-host</code>. In Claude Code, <code class="inline">/pickle-strategist:register</code> and <code class="inline">/pickle-strategist:serve</code> do the same.</p>
+    <h2>5. Register with Pickle</h2>
+    <p>On a laptop, Pickle reaches your strategies through a tunnel. Give your email and the invite code Pickle sent you:</p>
+    <div class="command"><code>/pickle-strategist:register --tunnel --email you@example.com --invite YOUR-CODE</code><button type="button" aria-label="Copy the register command">Copy</button></div>
+    <p class="note">No invite code? Leave out <code class="inline">--invite</code> and someone at Pickle approves you. On your own public server, use <code class="inline">--endpoint https://your-host</code> instead of <code class="inline">--tunnel</code>.</p>
 
-    <p><a class="button" href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md">Read the full guide</a></p>
+    <h2>6. Serve your strategies</h2>
+    <div class="command"><code>/pickle-strategist:serve --tunnel</code><button type="button" aria-label="Copy the serve command">Copy</button></div>
+    <p class="note">Claude gives you the command to leave running in a second terminal, in the project folder. The tunnel needs <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/">cloudflared</a> (<code class="inline">brew install cloudflared</code> on a Mac). While it runs, Pickle checks your registration, within about five minutes.</p>
+
+    <h2>7. Try it in the sandbox</h2>
+    <div class="command"><code>/pickle-strategist:sandbox</code><button type="button" aria-label="Copy the sandbox command">Copy</button></div>
+    <p>Claude shows Pickle's checks. Once you're approved, Pickle calls your strategy with a fake account, exactly as it will for real, and Claude shows the trades it asked for and the simulated fills.</p>
+
+    <p class="note">Prefer the terminal? The full guide has the same steps as plain <code class="inline">pickle-strategist</code> commands.</p>
+    <p><a class="button" href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md">Read the full guide</a></p>
   </main>
   <footer>© Pickle Technologies · <a href="https://github.com/PickleTech/pickle-strategist/issues">Report a problem</a></footer>
   <script src="/copy.js"></script>
