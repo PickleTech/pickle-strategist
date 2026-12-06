@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Install Pickle's strategist tools:
 #
-#   curl -fsSL https://pickle-tech.com/get-pickle | bash
+#   curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging
+#
+# --staging or --prod is required: it chooses which Pickle the tools talk to
+# (`pickle-strategist environment`). Production is not open yet.
 #
 # 1. Checks that Claude Code is installed, and stops with a link if not.
 # 2. Installs uv (https://docs.astral.sh/uv/) if it is missing.
@@ -26,8 +29,32 @@ main() {
   local marketplace="${PICKLE_MARKETPLACE:-PickleTech/pickle-strategist}"
   local marketplace_name="pickle"
   local plugin="pickle-strategist@${marketplace_name}"
+  local environment=""
 
-  say "Installing Pickle's strategist tools."
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --staging) environment="staging" ;;
+      --prod | --production) environment="prod" ;;
+      -h | --help)
+        usage
+        return 0
+        ;;
+      *) fail "unknown option: $1
+$(usage)" ;;
+    esac
+    shift
+  done
+  if [ -z "${environment}" ]; then
+    fail "choose which Pickle to use: --staging or --prod.
+$(usage)"
+  fi
+  if [ "${environment}" = "prod" ]; then
+    fail "Pickle production is not open yet. Use --staging:
+
+    curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging"
+  fi
+
+  say "Installing Pickle's strategist tools for Pickle ${environment}."
 
   case "$(uname -s)" in
     Darwin | Linux) ;;
@@ -67,6 +94,7 @@ TEXT
   export PATH="${tool_bin}:${PATH}"
   command -v pickle-strategist >/dev/null 2>&1 || fail "pickle-strategist did not install into ${tool_bin}."
   uv tool update-shell >/dev/null 2>&1 || true
+  pickle-strategist environment "${environment}"
 
   # 4. The Claude plugin.
   if [ "${PICKLE_SKIP_PLUGIN:-0}" = "1" ]; then
@@ -116,6 +144,15 @@ TEXT
 }
 
 say() { printf '==> %s\n' "$*"; }
+
+usage() {
+  cat <<'TEXT'
+Usage: curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging|--prod
+
+  --staging   use Pickle staging (paper accounts; open now)
+  --prod      use Pickle production (not open yet)
+TEXT
+}
 
 fail() {
   printf '\nError: %s\n' "$*" >&2

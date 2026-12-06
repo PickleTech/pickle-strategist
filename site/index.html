@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pickle: run investment strategies for investors' accounts</title>
+  <meta name="description" content="Pickle runs strategists' investment strategies on investors' own brokerage accounts.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="/">pickle<span>.</span></a>
+    <nav>
+      <a href="/get-started/">Get started</a>
+      <a href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md">Guide</a>
+      <a href="https://github.com/PickleTech/pickle-strategist">GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Your strategy, run for investors' accounts.</h1>
+    <p class="lede">Pickle connects investment strategists with investors. A strategist writes a strategy as code. Pickle runs it on each investor's own brokerage account, on schedule, places the trades and reports back to both.</p>
+    <p><a class="button" href="/get-started/">Get started as a strategist</a></p>
+
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>A strategist writes a strategy.</strong> It's a small Python function: given an account's cash and positions, it returns the trades to make. Claude Code and Pickle's plugin help write and test it.</li>
+      <li><strong>An investor connects their own brokerage account</strong> and chooses a strategy and its settings. Their login goes only to Pickle, never to the strategist.</li>
+      <li><strong>Pickle runs it.</strong> On schedule, Pickle sends the strategy a snapshot of the account, checks the trades it returns against the investor's rules, places them with the broker, and records every order and fill.</li>
+    </ol>
+
+    <div class="cards">
+      <div class="card"><h3>Write it with Claude</h3><p>A Claude Code plugin knows Pickle's contract and tests your strategy as you go.</p></div>
+      <div class="card"><h3>Serve it from anywhere</h3><p>Your own server, or a Pickle tunnel from your laptop. Only calls Pickle signs are answered.</p></div>
+      <div class="card"><h3>Credentials stay with Pickle</h3><p>Investors connect their brokerage logins to Pickle. Strategies never see them.</p></div>
+    </div>
+
+    <h2>Early access</h2>
+    <p>Pickle is in early access with Interactive Brokers paper (simulated) accounts. No real money is traded yet. Strategists can start building today: <a href="/get-started/">install the tools</a> and read the <a href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md">guide</a>.</p>
+  </main>
+  <footer>© Pickle Technologies · <a href="/get-started/">Get started</a> · <a href="https://github.com/PickleTech/pickle-strategist">GitHub</a></footer>
+</body>
+</html>
