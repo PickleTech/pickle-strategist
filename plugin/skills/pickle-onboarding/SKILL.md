@@ -31,6 +31,10 @@ showing the result. Stop at a step that fails and fix it first.
 7. **Sandbox.** Once registered, `pickle_command` with `command: "sandbox"`
    has Pickle call the endpoint with a fake account, as it will for real, and
    shows the ticket and the execution. `status` shows the registration.
+8. **After approval.** `pickle_command` with `command: "deployments"` lists
+   the strategist's deployments (which investors' accounts run which
+   strategy), and `command: "executions"` with the deployment id (and
+   optionally an execution id) shows what Pickle ran and traded.
 
 Pickle trades paper (simulated) accounts only until live trading opens. Never
 ask the user for a broker password: investors enter theirs only in Pickle's

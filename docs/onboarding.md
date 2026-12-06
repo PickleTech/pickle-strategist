@@ -106,6 +106,9 @@ signed test request gets a valid answer. Then:
   real, with a fake account, and shows the request, your ticket and the
   simulated execution.
 
+Once approved, `pickle-strategist deployments` lists your deployments and
+`pickle-strategist executions DEPLOYMENT` shows what Pickle ran and traded.
+
 ## 6. Investors
 
 Once approved, you name your investors and each connects their own IBKR paper
