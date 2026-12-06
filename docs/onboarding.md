@@ -110,16 +110,30 @@ Pickle must reach it over public HTTPS, in one of two ways:
 > If `pickle-strategist --help` lists no `register`, rerun the installer to
 > upgrade.
 
-Ask Claude to register (`/pickle-strategist:register`), or run
-`pickle-strategist register`. You give your server's address (or ask for a
-tunnel), a contact email and your invite code. Pickle then checks, without a
-person: that it can reach your server, that your catalog is valid, and that a
-signed test request gets a valid answer. Then:
+Ask Claude to register (`/pickle-strategist:register`), or run it yourself.
+`--email` is required; `--invite` takes the invite code Pickle sent you (without
+one, a person at Pickle approves you). On a laptop, with a tunnel:
+
+```sh
+pickle-strategist register --tunnel --email you@example.com --invite YOUR-CODE
+uv run pickle-strategist serve --pickle-signature --tunnel    # leave it running
+```
+
+On your own public host:
+
+```sh
+pickle-strategist register --endpoint https://your-host --email you@example.com --invite YOUR-CODE
+uv run pickle-strategist serve --pickle-signature --public-host your-host
+```
+
+Within about five minutes Pickle checks, without a person: that it can reach
+your server, that your catalog is valid, and that a signed test request gets a
+valid answer. Then, in another terminal in the project folder:
 
 - `pickle-strategist status` shows your registration and its checks.
-- `pickle-strategist sandbox` has Pickle call your server as it will for
-  real, with a fake account, and shows the request, your ticket and the
-  simulated execution.
+- `pickle-strategist sandbox [STRATEGY] [--settings JSON]` has Pickle call
+  your server as it will for real, with a fake account, and shows the
+  request, your ticket and the simulated execution.
 
 Once approved, `pickle-strategist deployments` lists your deployments and
 `pickle-strategist executions DEPLOYMENT` shows what Pickle ran and traded.
