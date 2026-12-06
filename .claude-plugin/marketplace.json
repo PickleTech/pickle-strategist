@@ -1,0 +1,15 @@
+{
+  "name": "pickle",
+  "owner": { "name": "Pickle Technologies", "url": "https://pickle-tech.com" },
+  "metadata": {
+    "description": "Pickle's tools for strategists: write, test, serve and register trading strategies with Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "pickle-strategist",
+      "source": "./plugin",
+      "description": "Create, test, serve and register Pickle strategies, with the local pickle-strategist MCP server.",
+      "category": "development"
+    }
+  ]
+}
