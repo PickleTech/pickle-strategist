@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install Pickle's strategist tools:
 #
-#   curl -fsSL https://pickle-tech.com/get-pickle | bash -s -- --staging
+#   curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging
 #
 # --staging or --prod is required: it chooses which Pickle the tools talk to
 # (`pickle-strategist environment`). Production is not open yet.
@@ -51,7 +51,7 @@ $(usage)"
   if [ "${environment}" = "prod" ]; then
     fail "Pickle production is not open yet. Use --staging:
 
-    curl -fsSL https://pickle-tech.com/get-pickle | bash -s -- --staging"
+    curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging"
   fi
 
   say "Installing Pickle's strategist tools for Pickle ${environment}."
@@ -147,7 +147,7 @@ say() { printf '==> %s\n' "$*"; }
 
 usage() {
   cat <<'TEXT'
-Usage: curl -fsSL https://pickle-tech.com/get-pickle | bash -s -- --staging|--prod
+Usage: curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging|--prod
 
   --staging   use Pickle staging (paper accounts; open now)
   --prod      use Pickle production (not open yet)

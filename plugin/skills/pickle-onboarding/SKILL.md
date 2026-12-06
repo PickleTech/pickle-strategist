@@ -9,7 +9,7 @@ Walk the user through these steps in order, doing each one for them and
 showing the result. Stop at a step that fails and fix it first.
 
 1. **Tools.** Check `pickle-strategist --version` runs. If not, the user
-   installs with `curl -fsSL https://pickle-tech.com/get-pickle | bash -s -- --staging`.
+   installs with `curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging`.
    `pickle-strategist environment` shows which Pickle the tools talk to; if
    none is chosen, run `pickle-strategist environment staging`.
 2. **Project.** If there is no `pickle-strategist.toml` here or above, ask

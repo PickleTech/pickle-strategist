@@ -4,16 +4,18 @@ Everything a strategist installs to write, test, serve and register
 [Pickle](https://pickle-tech.com) strategies with Claude Code.
 
 ```sh
-curl -fsSL https://pickle-tech.com/get-pickle | bash -s -- --staging
+curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging
 ```
 
-Then read the [onboarding guide](docs/onboarding.md).
+Or start at [pickle-tech.com/get-started](https://pickle-tech.com/get-started/), then read the
+[onboarding guide](docs/onboarding.md).
 
 ## What is here
 
 | Path | What it is |
 | :- | :- |
-| [`install.sh`](install.sh) | The installer `pickle-tech.com/get-pickle` serves |
+| [`install.sh`](install.sh) | The installer (served from GitHub at `raw.githubusercontent.com/.../main/install.sh`) |
+| [`site/`](site) | The pickle-tech.com website, including `/get-started/` (Cloudflare Pages) |
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | The `pickle` Claude Code plugin marketplace |
 | [`plugin/`](plugin) | The `pickle-strategist` plugin: skills, slash commands, and the MCP server's configuration |
 | [`docs/onboarding.md`](docs/onboarding.md) | The onboarding guide |
@@ -38,9 +40,14 @@ against this checkout's plugin, and checks Claude Code connects the MCP
 server. CI runs it on Linux and macOS, with `shellcheck` and
 `claude plugin validate`.
 
-`pickle-tech.com/get-pickle` redirects (Cloudflare redirect rule, 302) to
-`https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh`,
-so a merge to `main` publishes the installer.
+The install command fetches `install.sh` straight from `main` on GitHub, so a
+merge to `main` publishes the installer.
+
+`site/` is static HTML with no build step, served by Cloudflare Pages
+(project `pickle-tech`, production branch `main`, build output directory
+`site`) on `pickle-tech.com`. A merge to `main` publishes it, and each pull
+request gets a preview URL. `site/_redirects` sends the old `/get-pickle` to
+`/get-started/`.
 
 Plugin releases: bump `version` in `plugin/.claude-plugin/plugin.json`, or
 users keep their cached copy.

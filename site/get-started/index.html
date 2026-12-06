@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get started as a Pickle strategist</title>
+  <meta name="description" content="Install Pickle's strategist tools and build your first strategy with Claude Code.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="/">pickle<span>.</span></a>
+    <nav>
+      <a href="/get-started/" aria-current="page">Get started</a>
+      <a href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md">Guide</a>
+      <a href="https://github.com/PickleTech/pickle-strategist">GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Get started</h1>
+    <p class="lede">Write a strategy, test it against Pickle's contract, and serve it to Pickle. Claude Code does most of the typing.</p>
+
+    <h2>1. Install Claude Code</h2>
+    <p>You need macOS or Linux (on Windows, use WSL) and <a href="https://code.claude.com/docs/en/setup">Claude Code</a>. If you don't have it yet:</p>
+    <div class="command"><code>curl -fsSL https://claude.ai/install.sh | bash</code><button type="button" aria-label="Copy the Claude Code install command">Copy</button></div>
+
+    <h2>2. Install Pickle's strategist tools</h2>
+    <p>Paste this into a terminal:</p>
+    <div class="command"><code>curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging</code><button type="button" aria-label="Copy the Pickle install command">Copy</button></div>
+    <p class="note">It installs <a href="https://docs.astral.sh/uv/">uv</a> if you need it, the <code class="inline">pickle-strategist</code> command and the Pickle plugin for Claude Code. <code class="inline">--staging</code> points your tools at Pickle staging, which trades paper (simulated) accounts. Production isn't open yet. Run the command again any time to upgrade. <a href="https://github.com/PickleTech/pickle-strategist/blob/main/install.sh">Read the script</a> first if you like.</p>
+
+    <h2>3. Create your project</h2>
+    <p>Pick a short lowercase name for yourself as a strategist:</p>
+    <pre>pickle-strategist new my-firm
+cd my-firm
+claude</pre>
+    <p class="note"><code class="inline">new</code> also creates your signing key in <code class="inline">~/.config/pickle-strategist/</code>. Back it up, and never commit or share it.</p>
+
+    <h2>4. Ask Claude to build your strategy</h2>
+    <p>Describe what it should do, for example:</p>
+    <pre>Make `first` keep 60% of the account in VTI and 40% in BND,
+rebalancing when either drifts more than 5 points.</pre>
+    <p>Claude writes it, then checks it against Pickle's contract with <code class="inline">/pickle-strategist:test</code>. When you're ready, <code class="inline">/pickle-strategist:serve</code> and <code class="inline">/pickle-strategist:register</code> walk you through serving it and registering with Pickle.</p>
+
+    <p><a class="button" href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md">Read the full guide</a></p>
+  </main>
+  <footer>© Pickle Technologies · <a href="https://github.com/PickleTech/pickle-strategist/issues">Report a problem</a></footer>
+  <script src="/copy.js"></script>
+</body>
+</html>

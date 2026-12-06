@@ -16,7 +16,7 @@ You need macOS or Linux (Windows: use WSL) and
 [Claude Code](https://code.claude.com/docs/en/setup). Then:
 
 ```sh
-curl -fsSL https://pickle-tech.com/get-pickle | bash -s -- --staging
+curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging
 ```
 
 `--staging` or `--prod` is required and chooses which Pickle your tools talk
