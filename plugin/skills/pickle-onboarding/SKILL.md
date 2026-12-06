@@ -37,7 +37,11 @@ showing the result. Stop at a step that fails and fix it first.
 6. **Register.** Use the `pickle_command` tool with `command: "register"`
    and `args` such as `["--endpoint", "https://HOST", "--email", EMAIL,
    "--invite", CODE]`, or `["--tunnel", "--email", EMAIL, "--invite", CODE]`
-   (see `pickle-strategist register --help`). If the tool says the SDK does
+   (see `pickle-strategist register --help`). `--email` is required and
+   exactly one of `--endpoint` or `--tunnel`; `--invite` is optional (without
+   it a person at Pickle approves). When giving the user a command to type,
+   give the whole line, such as
+   `pickle-strategist register --tunnel --email EMAIL --invite CODE`. If the tool says the SDK does
    not have `register` yet, tell the user to rerun the installer to upgrade.
 7. **Sandbox.** Once registered, `pickle_command` with `command: "sandbox"`
    has Pickle call the endpoint with a fake account, as it will for real, and

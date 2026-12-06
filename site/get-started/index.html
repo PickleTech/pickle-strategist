@@ -42,7 +42,17 @@ claude</pre>
 60% of the account in VTI and 40% in BND, rebalancing when
 either drifts more than 5 points.</pre>
     <p class="note">Run <code class="inline">claude</code> from inside the project folder. The <code class="inline">CLAUDE.md</code> that <code class="inline">new</code> wrote there, and the Pickle plugin, tell Claude it's working on a Pickle strategy. <code class="inline">first</code> is the empty starter strategy <code class="inline">new</code> created.</p>
-    <p>Claude writes it, then checks it against Pickle's contract with <code class="inline">/pickle-strategist:test</code>. When you're ready, <code class="inline">/pickle-strategist:serve</code> and <code class="inline">/pickle-strategist:register</code> walk you through serving it and registering with Pickle.</p>
+    <p>Claude writes it, then checks it against Pickle's contract with <code class="inline">/pickle-strategist:test</code>.</p>
+
+    <h2>5. Register and serve it</h2>
+    <p>On a laptop, Pickle reaches your server through a tunnel, which needs <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/">cloudflared</a> (<code class="inline">brew install cloudflared</code> on a Mac). Register once, with your email and the invite code Pickle sent you:</p>
+    <div class="command"><code>pickle-strategist register --tunnel --email you@example.com --invite YOUR-CODE</code><button type="button" aria-label="Copy the register command">Copy</button></div>
+    <p>Then start your server, in the project folder, and leave it running:</p>
+    <div class="command"><code>uv run pickle-strategist serve --pickle-signature --tunnel</code><button type="button" aria-label="Copy the serve command">Copy</button></div>
+    <p>In another terminal, in the same folder, follow along:</p>
+    <pre>pickle-strategist status     # your registration and Pickle's checks
+pickle-strategist sandbox    # Pickle calls your strategy with a fake account</pre>
+    <p class="note">Pickle checks a new registration within about five minutes. No invite code? Leave out <code class="inline">--invite</code> and Pickle approves it by hand. On your own public server, use <code class="inline">--endpoint https://your-host</code> instead of <code class="inline">--tunnel</code>, and serve with <code class="inline">--public-host your-host</code>. In Claude Code, <code class="inline">/pickle-strategist:register</code> and <code class="inline">/pickle-strategist:serve</code> do the same.</p>
 
     <p><a class="button" href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md">Read the full guide</a></p>
   </main>
