@@ -11,7 +11,8 @@ minutes while `pickle-strategist serve --pickle-signature --tunnel` (or
 
 Once it is `approved`, call `pickle_command` with `command: "sandbox"` and
 `args` from `$ARGUMENTS` (a strategy name, and `--settings` as JSON, both
-optional). Pickle calls the strategy with a fake account, as it will for real,
+optional; without a name Pickle runs the first strategy in the catalog, as
+`project_info` lists them). Pickle calls the strategy with a fake account, as it will for real,
 and runs the ticket against a simulated broker. Show the trades it asked for
 and the simulated fills. The same command for the user's own terminal is
 `pickle-strategist sandbox`.

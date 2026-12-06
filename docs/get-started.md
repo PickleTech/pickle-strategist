@@ -75,6 +75,7 @@ Slash commands:
 | `/pickle-strategist:new NAME` | Create a project (outside one) |
 | `/pickle-strategist:add NAME [what it does]` | Add a strategy, its test and its catalog entry |
 | `/pickle-strategist:test` | Check every strategy and the catalog, and run your tests |
+| `/pickle-strategist:list` | List the project's strategies (the first is the sandbox's default) |
 | `/pickle-strategist:register --tunnel --email EMAIL [--invite CODE]` | Register with Pickle (see step 5) |
 | `/pickle-strategist:serve --tunnel` | The command that serves your strategies to Pickle |
 | `/pickle-strategist:sandbox` | Pickle's checks, then a sandbox run once approved |
@@ -84,6 +85,7 @@ The same, without Claude:
 ```sh
 pickle-strategist add second   # a new strategy
 pickle-strategist test         # every strategy against the golden requests
+pickle-strategist list         # the project's strategies, in catalog order
 uv run pytest                  # your own tests
 ```
 
@@ -137,8 +139,9 @@ valid answer. Then, in another terminal in the project folder:
 
 - `pickle-strategist status` shows your registration and its checks.
 - `pickle-strategist sandbox [STRATEGY] [--settings JSON]` has Pickle call
-  your server as it will for real, with a fake account, and shows the
-  request, your ticket and the simulated execution.
+  one strategy (by default the first in `pickle-strategist list`) as it will
+  for real, with a fake account, and shows the request, your ticket and the
+  simulated execution.
 
 Once approved, `pickle-strategist deployments` lists your deployments and
 `pickle-strategist executions DEPLOYMENT` shows what Pickle ran and traded.
