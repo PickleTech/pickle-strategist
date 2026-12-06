@@ -85,15 +85,21 @@ uv run pickle-strategist serve --pickle-signature
 
 This serves every strategy at `/<name>/strategy` and the catalog at
 `GET /catalog` on `127.0.0.1:8000`, and refuses any call Pickle did not sign.
-Pickle must reach it over public HTTPS: put it behind your own host name
-(pass that name with `--public-host`), or ask for a Pickle tunnel when you
-register.
+Pickle must reach it over public HTTPS, in one of two ways:
+
+- **Your own host name.** Put the server behind a host name you control and
+  pass it with `--public-host HOST`.
+- **A Pickle tunnel**, for a laptop or any machine that is not public.
+  Register with `--tunnel` (step 5), then serve with
+  `uv run pickle-strategist serve --pickle-signature --tunnel`. This needs
+  [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
+  (`brew install cloudflared` on a Mac). A tunnelled server serves paper
+  accounts only, and misses runs while your machine sleeps.
 
 ## 5. Register
 
-> Registration is opening soon. Until your `pickle-strategist` has a
-> `register` command (`pickle-strategist --help`), steps 1 to 4 are
-> everything you can do; rerun the installer to upgrade.
+> If `pickle-strategist --help` lists no `register`, rerun the installer to
+> upgrade.
 
 Ask Claude to register (`/pickle-strategist:register`), or run
 `pickle-strategist register`. You give your server's address (or ask for a
@@ -108,6 +114,9 @@ signed test request gets a valid answer. Then:
 
 Once approved, `pickle-strategist deployments` lists your deployments and
 `pickle-strategist executions DEPLOYMENT` shows what Pickle ran and traded.
+
+If your key is ever exposed, `pickle-strategist key rotate` registers a new
+one, signed by the old. If you lose it, contact Pickle to replace it.
 
 ## 6. Investors
 

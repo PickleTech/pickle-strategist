@@ -87,6 +87,13 @@ TEXT
     fi
   fi
 
+  local tunnel_hint=""
+  if ! command -v cloudflared >/dev/null 2>&1; then
+    tunnel_hint="
+To serve from a laptop through a Pickle tunnel, also install cloudflared
+(macOS: brew install cloudflared; Linux: https://pkg.cloudflare.com)."
+  fi
+
   cat <<TEXT
 
 Pickle's strategist tools are installed.
@@ -100,7 +107,7 @@ Start a project and open it in Claude Code:
     claude
 
 Then ask Claude to write your first strategy, or run /pickle-strategist:test.
-The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md
+The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/onboarding.md${tunnel_hint}
 TEXT
   case ":${PATH_BEFORE_INSTALL}:" in
     *":${tool_bin}:"*) ;;
