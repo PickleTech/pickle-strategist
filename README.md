@@ -40,6 +40,12 @@ against this checkout's plugin, and checks Claude Code connects the MCP
 server. CI runs it on Linux and macOS, with `shellcheck` and
 `claude plugin validate`.
 
+`tests/e2e_staging.sh --email you@example.com --invite CODE` walks the whole
+strategist flow against Pickle staging on your own machine: install, `new`,
+`test`, `register --tunnel`, `serve --tunnel`, `status`, and (once approved)
+`sandbox` and `deployments`. It stops at the first failing step and says which.
+It installs the tools for real and leaves an `e2e-*` registration on staging.
+
 The install command fetches `install.sh` straight from `main` on GitHub, so a
 merge to `main` publishes the installer.
 
