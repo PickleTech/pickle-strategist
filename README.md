@@ -4,7 +4,7 @@ Everything a strategist installs to write, test, serve and register
 [Pickle](https://pickle-tech.com) strategies with Claude Code.
 
 ```sh
-curl -fsSL https://pickle-tech.com/get-pickle | bash
+curl -fsSL https://pickle-tech.com/get-pickle | bash -s -- --staging
 ```
 
 Then read the [onboarding guide](docs/onboarding.md).
@@ -26,6 +26,7 @@ package.
 
 ```sh
 uv tool install --python '>=3.13' pickle-strategy-sdk
+pickle-strategist environment staging
 claude plugin marketplace add PickleTech/pickle-strategist
 claude plugin install pickle-strategist@pickle
 ```

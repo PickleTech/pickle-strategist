@@ -1,7 +1,7 @@
 {
   "name": "pickle-strategist",
   "displayName": "Pickle strategist",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Create, test, serve and register Pickle strategies. Needs the pickle-strategist command (pip package pickle-strategy-sdk), which https://pickle-tech.com/get-pickle installs.",
   "author": { "name": "Pickle Technologies", "url": "https://pickle-tech.com" },
   "homepage": "https://github.com/PickleTech/pickle-strategist",

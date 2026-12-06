@@ -24,7 +24,7 @@ export UV_TOOL_DIR="${HOME}/.local/share/uv/tools" UV_TOOL_BIN_DIR="${HOME}/.loc
 
 run_installer() {
   PICKLE_SDK_SPEC="${1:-pickle-strategy-sdk}" PICKLE_MARKETPLACE="${repo}" \
-    bash "${repo}/install.sh"
+    bash "${repo}/install.sh" --staging
 }
 
 run_installer "${1:-}"
@@ -33,6 +33,7 @@ run_installer "${1:-}"
 
 export PATH="${HOME}/.local/bin:${PATH}"
 pickle-strategist --version
+pickle-strategist environment | grep -q "^staging https://api-staging.pickle-tech.com"
 pickle-strategist --help | grep -q "mcp" || { echo "this SDK has no mcp command" >&2; exit 1; }
 
 cd "${sandbox}"
@@ -53,8 +54,18 @@ listing="$(claude mcp list 2>&1)"
 echo "${listing}"
 grep "plugin:pickle-strategist:pickle-strategist: pickle-strategist mcp" <<<"${listing}" | grep -q "Connected"
 
+echo "--- the environment is required, and prod is not open"
+for args in "" "--prod" "--bogus"; do
+  # shellcheck disable=SC2086 # word splitting is the point: "" passes nothing
+  if bash "${repo}/install.sh" ${args} >"${sandbox}/out" 2>&1; then
+    echo "the installer should have refused: '${args}'" >&2
+    exit 1
+  fi
+done
+grep -q "unknown option" "${sandbox}/out"
+
 echo "--- missing Claude Code stops with a link"
-if PATH="${uv_bin}:/usr/bin:/bin" bash "${repo}/install.sh" >"${sandbox}/out" 2>&1; then
+if PATH="${uv_bin}:/usr/bin:/bin" bash "${repo}/install.sh" --staging >"${sandbox}/out" 2>&1; then
   echo "the installer should have failed without claude" >&2
   exit 1
 fi
