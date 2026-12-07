@@ -17,6 +17,8 @@ showing the result. Stop at a step that fails and fix it first.
    `pickle-strategist new NAME`, then work in that directory. `new` creates
    the strategist's signing key in `~/.config/pickle-strategist/`; tell the
    user to back it up and never commit it.
+   It also turns on this plugin for the new project only, so ask the user to
+   start `claude` again from inside that folder.
 3. **First strategy.** Ask what the strategy should do, then write it with
    the `pickle-strategy` skill.
 4. **Test.** Run the `test_project` and `run_pytest` tools until both pass.
