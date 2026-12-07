@@ -23,8 +23,15 @@ never talks to a broker itself.
 - One strategy per module in `strategies/`, a function decorated with
   `@strategy_service` that takes a `TicketRequest` and returns a `TradeTicket`.
 - Add a strategy only with the `add_strategy` tool (or
-  `pickle-strategist add NAME`). Never edit the `[[strategies]]` list in
-  `pickle-strategist.toml` by hand.
+  `pickle-strategist add NAME`). Never add, remove or rename entries in the
+  `[[strategies]]` list in `pickle-strategist.toml`, and never change an
+  entry's `name` or `target`.
+- Whenever you write or change what a strategy does, set its entry's `title`
+  (a few words, such as "60/40 VTI/BND rebalance") and `description` (one or
+  two plain sentences an investor reads in Pickle's console) in
+  `pickle-strategist.toml`. These two fields are the only ones you edit by
+  hand; the placeholders `add` writes ("First", empty description) must not
+  survive your change.
 - The ticket must answer its request: `request_id=request.request_id`, a new
   `ticket_id` from `new_ticket_id()`, and `schema_version=request.schema_version`.
 - List the request's compliance rules the ticket honours in
@@ -40,7 +47,8 @@ never talks to a broker itself.
 
 ## After every change
 
-Run the `test_project` tool (all strategies against the contract's golden
+Check `project_info` shows the strategy's real title and description. Run
+the `test_project` tool (all strategies against the contract's golden
 requests, and the catalog) and `run_pytest` (the project's own tests). Fix
 every failure before you report the work done. Add tests of the strategy's
 own logic in `tests/`, building requests from the golden examples.
