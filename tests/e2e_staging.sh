@@ -73,7 +73,7 @@ echo "serving (log: $log)"
 say "Wait for Pickle's checks (every 5 minutes; up to 12)"
 status=pending
 for _ in $(seq 1 72); do
-  answer="$(pickle-strategist status)" || fail "status failed"
+  answer="$(pickle-strategist status --json)" || fail "status failed"
   status="$(json "d['status']" <<<"$answer")"
   checked="$(json "d.get('checked_at') or ''" <<<"$answer")"
   if [[ "$status" != pending || -n "$checked" ]]; then break; fi

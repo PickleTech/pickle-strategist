@@ -138,6 +138,8 @@ your server, that your catalog is valid, and that a signed test request gets a
 valid answer. Then, in another terminal in the project folder:
 
 - `pickle-strategist status` shows your registration and its checks.
+  `register`, `status` and `sandbox` print a short summary; add `--json` for
+  Pickle's whole answer.
 - `pickle-strategist sandbox [STRATEGY] [--settings JSON]` has Pickle call
   one strategy (by default the first in `pickle-strategist list`) as it will
   for real, with a fake account, and shows the request, your ticket and the
