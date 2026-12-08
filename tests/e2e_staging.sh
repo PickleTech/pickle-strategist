@@ -3,26 +3,60 @@
 # install, new, test, register --tunnel, serve --tunnel, status, sandbox.
 #
 #   tests/e2e_staging.sh --email you@example.com [--invite CODE] [--installer PATH]
+#                        [--cleanup] [--ssh root@staging.pickle-tech.com]
+#   tests/e2e_staging.sh --cleanup-only e2e-NNNN [--ssh HOST]
 #
 # It installs (or upgrades) the tools for real in your HOME, creates a throwaway
-# project under a temp folder with a strategist named e2e-<random>, registers it
-# on staging and leaves that registration there (Pickle expires an unapproved
-# one after 7 days). It needs Claude Code and cloudflared on PATH, and stops at
-# the first step that fails, saying which. Without --invite the registration
-# waits for an operator, so the sandbox step is skipped.
+# project under a temp folder with a strategist named e2e-<random> and registers
+# it on staging. It needs Claude Code and cloudflared on PATH, and stops at the
+# first step that fails, saying which. Without --invite the registration waits
+# for an operator, so the sandbox step is skipped.
+#
+# --cleanup removes what the run made when it ends, passed or failed: the temp
+# project, the strategist's key in ~/.config/pickle-strategist, and, over ssh to
+# --ssh as an operator, everything staging holds for the name (`pickle-platform
+# strategist remove`: registration, strategist, deployments, tunnel, runs).
+# Without it all of that stays (Pickle expires an unapproved registration after
+# 7 days). --cleanup-only does the same for an earlier run's name, and nothing else.
 set -euo pipefail
 
-email="" invite="" installer=""
+email="" invite="" installer="" cleanup="" cleanup_only=""
+ssh_host="root@staging.pickle-tech.com"
 while (($#)); do
   case "$1" in
     --email) email="${2:?--email needs a value}"; shift 2 ;;
     --invite) invite="${2:?--invite needs a value}"; shift 2 ;;
     --installer) installer="${2:?--installer needs a path}"; shift 2 ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    --cleanup) cleanup=1; shift ;;
+    --cleanup-only) cleanup_only="${2:?--cleanup-only needs a strategist name}"; shift 2 ;;
+    --ssh) ssh_host="${2:?--ssh needs a host}"; shift 2 ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
-[[ -n "$email" ]] || { echo "usage: $0 --email you@example.com [--invite CODE]" >&2; exit 2; }
+
+key_home="${PICKLE_STRATEGIST_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/pickle-strategist}"
+
+# Remove what staging holds for a name, as an operator over ssh, and the local key.
+remove_strategist() {
+  local target="$1"
+  [[ "$target" =~ ^e2e-[0-9]+$ ]] || { echo "not an e2e strategist name: $target" >&2; return 1; }
+  rm -f "$key_home/$target.key"
+  # shellcheck disable=SC2029 # the name is checked above and expands here on purpose
+  if ssh -o BatchMode=yes "$ssh_host" "sudo -u pickle bash -c 'set -a && . /etc/pickle/ledger.env && { [[ ! -r /etc/pickle/cloudflare.env ]] || . /etc/pickle/cloudflare.env; } && set +a && /opt/pickle/.venv/bin/pickle-platform strategist remove --name $target --operator e2e-script'"; then
+    echo "removed $target from staging and its key from $key_home"
+  else
+    echo "could not remove $target from staging over ssh to $ssh_host; an operator can run" >&2
+    echo "  pickle-platform strategist remove --name $target --operator NAME" >&2
+    return 1
+  fi
+}
+
+if [[ -n "$cleanup_only" ]]; then
+  remove_strategist "$cleanup_only"
+  exit
+fi
+[[ -n "$email" ]] || { echo "usage: $0 --email you@example.com [--invite CODE] [--cleanup]" >&2; exit 2; }
 
 step=0
 say() { step=$((step + 1)); printf '\n== %d. %s\n' "$step" "$*"; }
@@ -47,6 +81,24 @@ pickle-strategist --version
 say "Create a project"
 work="$(mktemp -d)"
 name="e2e-$RANDOM$RANDOM"
+server="" registered=""
+finish() {
+  local rc=$?
+  if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; fi
+  if [[ -n "$cleanup" ]]; then
+    printf '\n== Cleanup\n'
+    cd /
+    rm -rf "$work"
+    if [[ -n "$registered" ]]; then
+      remove_strategist "$name" || rc=1
+    else
+      rm -f "$key_home/$name.key"
+      echo "removed the project and $name's key (it never registered)"
+    fi
+  fi
+  exit "$rc"
+}
+trap finish EXIT
 cd "$work"
 pickle-strategist new "$name" || fail "pickle-strategist new failed"
 cd "$name"
@@ -59,13 +111,14 @@ uv run pytest -q || fail "the project's own tests failed"
 say "Register with a tunnel"
 args=(register --tunnel --email "$email")
 [[ -n "$invite" ]] && args+=(--invite "$invite")
+# Set before the attempt: a register that fails late may still have made the registration.
+registered=1
 pickle-strategist "${args[@]}" || fail "register failed (its message says why)"
 
 say "Serve through the tunnel"
 log="$work/serve.log"
 pickle-strategist serve --pickle-signature --tunnel >"$log" 2>&1 &
 server=$!
-trap 'kill "$server" 2>/dev/null || true' EXIT
 sleep 15
 kill -0 "$server" 2>/dev/null || { cat "$log"; fail "serve exited"; }
 echo "serving (log: $log)"
@@ -91,4 +144,9 @@ else
   say "Sandbox skipped: the registration is $status (approval needs an invite or an operator)"
 fi
 
-printf '\nPASSED: %s on staging (status %s). Project left in %s\n' "$name" "$status" "$work/$name"
+if [[ -n "$cleanup" ]]; then
+  printf '\nPASSED: %s on staging (status %s)\n' "$name" "$status"
+else
+  printf '\nPASSED: %s on staging (status %s). Project left in %s\n' "$name" "$status" "$work/$name"
+  printf 'Remove it all later with: tests/e2e_staging.sh --cleanup-only %s\n' "$name"
+fi

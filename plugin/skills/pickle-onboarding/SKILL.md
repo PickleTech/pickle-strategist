@@ -50,6 +50,11 @@ showing the result. Stop at a step that fails and fix it first.
    the strategist's deployments (which investors' accounts run which
    strategy), and `command: "executions"` with the deployment id (and
    optionally an execution id) shows what Pickle ran and traded.
+9. **Investors.** Once approved, `command: "investors"` with `args: ["add",
+   NAME]` names an investor and prints a one-time link for the user to send
+   them; the investor enters their own IBKR paper login there. `args: []`
+   lists the investors and who has connected, and `["link", INVESTOR_ID]`
+   makes a new link (SDK 0.11.0 or later). Pickle sets the mandates.
 
 If the strategist's key is ever exposed, `pickle-strategist key rotate` (run
 by the user in their terminal) registers a new key, signed by the old one.
