@@ -164,6 +164,16 @@ Once approved, you name your investors and each connects their own IBKR paper
 login, entered only in Pickle's web form. You never handle an investor's
 password, and neither does Claude.
 
+```sh
+pickle-strategist investors add "Pat Doe"   # prints a one-time link to send Pat
+pickle-strategist investors                 # your investors, and who has connected
+pickle-strategist investors link cus_...    # a new link, if the first expired
+```
+
+A link works once, for 48 hours (`--hours` for up to 14 days). You have up
+to ten investors. Once an investor has connected, Pickle sets the mandate on
+their account. These commands need SDK 0.11.0 or later.
+
 ## Getting help
 
 Ask Claude in your project; it can read the SDK's full guide. Report problems
