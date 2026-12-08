@@ -55,3 +55,19 @@ own logic in `tests/`, building requests from the golden examples.
 
 To check a ticket by hand, pass its JSON to `validate_ticket` with the
 request it answers.
+
+## Backtesting
+
+Once the strategist is registered and `pickle-strategist serve` runs the
+current code, the `backtest` tool has Pickle replay history against the
+strategy: it calls the registered endpoint once per session with a simulated
+account, fills the trades at that session's Treasury quotes (buys at the ask,
+sells at the bid, no fees), pays coupons, maturities and fed funds on cash,
+and returns the performance and every rejected trade with its reason. Use it
+to check a change does what the user meant over real history, not as a
+substitute for `test_project`. `is_backtest(request)` is true for these
+calls; a strategy should not behave differently because of it. Bonds are
+priced per unit of par, a quantity is a face amount, and a TIPS's marks are
+already multiplied by its index ratio. Read past runs with `backtests`, and a
+deployment's live record with `live_performance`. A strategist has ten
+backtests a day, so do not run one after every edit.
