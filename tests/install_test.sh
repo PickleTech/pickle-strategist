@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run install.sh in a throwaway HOME against this checkout's marketplace, then
-# check the command works and Claude Code connects the plugin's MCP server.
+# check the command works, the plugin is installed for no session but a
+# project's, and Claude Code connects its MCP server inside the project.
 #
 #   tests/install_test.sh [SDK_SPEC]
 #
@@ -31,6 +32,21 @@ run_installer "${1:-}"
 echo "--- second run upgrades in place"
 run_installer "${1:-}"
 
+plugin="pickle-strategist@pickle"
+if claude plugin list 2>&1 | grep -q "${plugin}"; then
+  echo "the installer should not install the plugin for every session" >&2
+  exit 1
+fi
+
+echo "--- a plugin an earlier installer put in user settings is removed"
+claude plugin install "${plugin}" --scope user
+run_installer "${1:-}" | tee "${sandbox}/out"
+grep -q "Removed the Pickle plugin from your user settings" "${sandbox}/out"
+if claude plugin list 2>&1 | grep -q "${plugin}"; then
+  echo "the user-scope plugin is still installed" >&2
+  exit 1
+fi
+
 export PATH="${HOME}/.local/bin:${PATH}"
 pickle-strategist --version
 pickle-strategist environment | grep -q "^staging https://api-staging.pickle-tech.com"
@@ -39,6 +55,7 @@ pickle-strategist --help | grep -q "mcp" || { echo "this SDK has no mcp command"
 cd "${sandbox}"
 pickle-strategist new ci-firm
 cd ci-firm
+grep -q '"pickle-strategist@pickle": true' .claude/settings.json
 pickle-strategist test
 
 # Trust the project folder, as a person does on first `claude` there, so

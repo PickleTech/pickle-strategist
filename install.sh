@@ -9,8 +9,11 @@
 # 1. Checks that Claude Code is installed, and stops with a link if not.
 # 2. Installs uv (https://docs.astral.sh/uv/) if it is missing.
 # 3. Installs the pickle-strategist command (PyPI: pickle-strategy-sdk) as a uv tool.
-# 4. Adds the Pickle plugin marketplace to Claude Code and installs the
-#    pickle-strategist plugin (skills, commands and the local MCP server).
+# 4. Adds the Pickle plugin marketplace to Claude Code. The pickle-strategist
+#    plugin (skills, commands and the local MCP server) is not installed for
+#    every Claude Code session: `pickle-strategist new` turns it on in each
+#    project's .claude/settings.json and installs it for that project only.
+#    A plugin an earlier installer put in your user settings is removed.
 #
 # Running it again upgrades everything. It never asks for a password and never
 # writes outside your home directory.
@@ -18,7 +21,7 @@
 # Settings, for testing or pinning (all optional):
 #   PICKLE_SDK_SPEC        what `uv tool install` installs (default: pickle-strategy-sdk)
 #   PICKLE_MARKETPLACE     the plugin marketplace (default: PickleTech/pickle-strategist)
-#   PICKLE_SKIP_PLUGIN=1   install the command only, not the Claude plugin
+#   PICKLE_SKIP_PLUGIN=1   install the command only, not the Claude marketplace
 
 # Everything is inside main, which runs only once the whole script has
 # downloaded: a cut-off download cannot run half an installer.
@@ -100,7 +103,7 @@ TEXT
   if [ "${PICKLE_SKIP_PLUGIN:-0}" = "1" ]; then
     say "Skipping the Claude plugin (PICKLE_SKIP_PLUGIN=1)."
   else
-    say "Adding the Pickle plugin to Claude Code..."
+    say "Adding the Pickle plugin marketplace to Claude Code..."
     # The marketplace is public: HTTPS works without a GitHub SSH key.
     export CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1
     if claude plugin marketplace list 2>/dev/null | grep -qE "(^|[^[:alnum:]_-])${marketplace_name}([^[:alnum:]_-]|$)"; then
@@ -108,10 +111,12 @@ TEXT
     else
       claude plugin marketplace add "${marketplace}"
     fi
-    if claude plugin list 2>/dev/null | grep -q "${plugin}"; then
-      claude plugin update "${plugin}" || true
-    else
-      claude plugin install "${plugin}" --scope user
+    # Earlier installers put the plugin in the user's settings, which loaded
+    # its MCP server in every Claude Code session. It belongs to projects now.
+    if claude plugin list 2>/dev/null | grep -q "${plugin}" &&
+      claude plugin uninstall "${plugin}" --scope user >/dev/null 2>&1; then
+      say "Removed the Pickle plugin from your user settings: each project turns it on now."
+      say "In a project made before this, run: claude plugin install ${plugin} --scope project"
     fi
   fi
 

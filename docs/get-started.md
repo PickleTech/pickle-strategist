@@ -26,8 +26,10 @@ to; only staging is open now. Change it later with
 The installer checks Claude Code is there, installs
 [uv](https://docs.astral.sh/uv/) if needed, installs the `pickle-strategist`
 command (the [`pickle-strategy-sdk`](https://pypi.org/project/pickle-strategy-sdk/)
-package, with its own Python 3.13), and adds the **Pickle strategist** plugin
-to Claude Code. Run it again any time to upgrade. You can read the script
+package, with its own Python 3.13), and adds Pickle's plugin marketplace to
+Claude Code. The **Pickle strategist** plugin itself is turned on per project
+by `new` (next step), so Claude Code sessions outside your strategy projects
+don't load it. Run the installer again any time to upgrade. You can read the script
 first: [install.sh](../install.sh).
 
 ## 2. Create your project
@@ -46,10 +48,16 @@ claude
 | `strategies/first.py` | Your first strategy, which trades nothing yet |
 | `tests/test_first.py` | Its test, against the contract's example requests |
 | `CLAUDE.md` | Rules for Claude in this project |
+| `.claude/settings.json` | Turns on the Pickle plugin for this project only |
 
 It also creates your signing key in `~/.config/pickle-strategist/my-firm.key`.
 That file is how Pickle knows a request comes from you. **Back it up, and
 never commit or share it.** The project holds only the public half.
+
+When Claude Code is installed, `new` also runs
+`claude plugin install pickle-strategist@pickle --scope project` in the
+project. In a project made before SDK 0.11.0, or in a clone of your project on
+another machine, run that command yourself from the project folder.
 
 ## 3. Write a strategy with Claude
 
@@ -72,7 +80,6 @@ Slash commands:
 
 | Command | Does |
 | :- | :- |
-| `/pickle-strategist:new NAME` | Create a project (outside one) |
 | `/pickle-strategist:add NAME [what it does]` | Add a strategy, its test and its catalog entry |
 | `/pickle-strategist:test` | Check every strategy and the catalog, and run your tests |
 | `/pickle-strategist:list` | List the project's strategies (the first is the sandbox's default) |

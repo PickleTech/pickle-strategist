@@ -27,14 +27,14 @@
     <h2>2. Install Pickle's strategist tools</h2>
     <p>Paste this into a terminal:</p>
     <div class="command"><code>curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging</code><button type="button" aria-label="Copy the Pickle install command">Copy</button></div>
-    <p class="note">It installs <a href="https://docs.astral.sh/uv/">uv</a> if you need it, the <code class="inline">pickle-strategist</code> command and the Pickle plugin for Claude Code. <code class="inline">--staging</code> points your tools at Pickle staging, which trades paper (simulated) accounts. Production isn't open yet. Run the command again any time to upgrade. <a href="https://github.com/PickleTech/pickle-strategist/blob/main/install.sh">Read the script</a> first if you like.</p>
+    <p class="note">It installs <a href="https://docs.astral.sh/uv/">uv</a> if you need it, the <code class="inline">pickle-strategist</code> command and Pickle's plugin marketplace for Claude Code. <code class="inline">--staging</code> points your tools at Pickle staging, which trades paper (simulated) accounts. Production isn't open yet. Run the command again any time to upgrade. <a href="https://github.com/PickleTech/pickle-strategist/blob/main/install.sh">Read the script</a> first if you like.</p>
 
     <h2>3. Create your project</h2>
     <p>Pick a short lowercase name for yourself as a strategist:</p>
     <pre>pickle-strategist new my-firm
 cd my-firm
 claude</pre>
-    <p class="note"><code class="inline">new</code> also creates your signing key in <code class="inline">~/.config/pickle-strategist/</code>. Back it up, and never commit or share it.</p>
+    <p class="note"><code class="inline">new</code> also creates your signing key in <code class="inline">~/.config/pickle-strategist/</code>. Back it up, and never commit or share it. It turns on the Pickle plugin for Claude Code in this project only.</p>
 
     <h2>4. Ask Claude to build your strategy</h2>
     <p>Describe what it should do, for example:</p>

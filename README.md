@@ -30,14 +30,18 @@ package.
 uv tool install --python '>=3.13' pickle-strategy-sdk
 pickle-strategist environment staging
 claude plugin marketplace add PickleTech/pickle-strategist
-claude plugin install pickle-strategist@pickle
 ```
+
+The plugin is installed per project: `pickle-strategist new` writes the
+project's `.claude/settings.json` and runs
+`claude plugin install pickle-strategist@pickle --scope project` there.
 
 ## Developing
 
 `tests/install_test.sh` runs the installer in a throwaway home directory
-against this checkout's plugin, and checks Claude Code connects the MCP
-server. CI runs it on Linux and macOS, with `shellcheck` and
+against this checkout's plugin, and checks the plugin is installed for no
+session but a new project's, and that Claude Code connects its MCP server
+there. CI runs it on Linux and macOS, with `shellcheck` and
 `claude plugin validate`.
 
 `tests/e2e_staging.sh --email you@example.com --invite CODE` walks the whole
