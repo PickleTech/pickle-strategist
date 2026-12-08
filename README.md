@@ -44,7 +44,12 @@ server. CI runs it on Linux and macOS, with `shellcheck` and
 strategist flow against Pickle staging on your own machine: install, `new`,
 `test`, `register --tunnel`, `serve --tunnel`, `status`, and (once approved)
 `sandbox` and `deployments`. It stops at the first failing step and says which.
-It installs the tools for real and leaves an `e2e-*` registration on staging.
+It installs the tools for real. Add `--cleanup` to remove what the run made
+when it ends, passed or failed: the temp project, the strategist's key, and,
+over ssh as an operator (`--ssh`, default `root@staging.pickle-tech.com`),
+everything staging holds for the `e2e-*` name, via `pickle-platform strategist
+remove`. Without it all of that stays; `--cleanup-only e2e-NNNN` removes an
+earlier run's leftovers.
 
 The install command fetches `install.sh` straight from `main` on GitHub, so a
 merge to `main` publishes the installer.
