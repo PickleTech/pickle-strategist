@@ -56,7 +56,7 @@ never commit or share it.** The project holds only the public half.
 
 When Claude Code is installed, `new` also runs
 `claude plugin install pickle-strategist@pickle --scope project` in the
-project. In a project made before SDK 0.10.2, or in a clone of your project on
+project. In a project made before SDK 0.11.0, or in a clone of your project on
 another machine, run that command yourself from the project folder.
 
 ## 3. Write a strategy with Claude
