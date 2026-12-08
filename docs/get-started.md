@@ -79,6 +79,7 @@ Slash commands:
 | `/pickle-strategist:register --tunnel --email EMAIL [--invite CODE]` | Register with Pickle (see step 5) |
 | `/pickle-strategist:serve --tunnel` | The command that serves your strategies to Pickle |
 | `/pickle-strategist:sandbox` | Pickle's checks, then a sandbox run once approved |
+| `/pickle-strategist:backtest [STRATEGY] --start YYYY-MM-DD` | Backtest a strategy over history with Pickle's simulator |
 
 The same, without Claude:
 
@@ -147,6 +148,13 @@ valid answer. Then, in another terminal in the project folder:
 
 Once approved, `pickle-strategist deployments` lists your deployments and
 `pickle-strategist executions DEPLOYMENT` shows what Pickle ran and traded.
+
+Registered (pending or approved), `pickle-strategist backtest [STRATEGY]
+--start 2021-01-01 [--cadence daily|weekly|monthly] [--settings JSON]` has
+Pickle replay history against your running server and prints the return,
+volatility, worst drawdown and rejected trades; `pickle-strategist console`
+shows your backtests as charts beside your deployments' live records. Needs
+pickle-strategy-sdk 0.11.0 or later for the Claude tools.
 
 If your key is ever exposed, `pickle-strategist key rotate` registers a new
 one, signed by the old. If you lose it, contact Pickle to replace it.
