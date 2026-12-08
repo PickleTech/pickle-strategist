@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: shellcheck install.sh tests/install_test.sh
+      - run: shellcheck install.sh tests/install_test.sh tests/e2e_staging.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 22
