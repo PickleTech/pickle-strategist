@@ -12,5 +12,5 @@ one a person at Pickle approves) from `$ARGUMENTS` or by asking, then call
 the `pickle_command` tool with `command: "register"` and `args` such as
 `["--tunnel", "--email", EMAIL, "--invite", CODE]`. The same command for the
 user's own terminal is
-`pickle-strategist register --tunnel --email EMAIL --invite CODE`. Afterwards show the
+`pickle register --tunnel --email EMAIL --invite CODE`. Afterwards show the
 registration with `command: "status"` and offer a sandbox run.

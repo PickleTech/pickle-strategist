@@ -4,14 +4,14 @@
 #   curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging
 #
 # --staging or --prod is required: it chooses which Pickle the tools talk to
-# (`pickle-strategist environment`). Production is not open yet.
+# (`pickle environment`). Production is not open yet.
 #
 # 1. Checks that Claude Code is installed, and stops with a link if not.
 # 2. Installs uv (https://docs.astral.sh/uv/) if it is missing.
-# 3. Installs the pickle-strategist command (PyPI: pickle-strategy-sdk) as a uv tool.
-# 4. Adds the Pickle plugin marketplace to Claude Code. The pickle-strategist
+# 3. Installs the pickle command (PyPI: pickle-strategy-sdk) as a uv tool.
+# 4. Adds the Pickle plugin marketplace to Claude Code. The pickle
 #    plugin (skills, commands and the local MCP server) is not installed for
-#    every Claude Code session: `pickle-strategist new` turns it on in each
+#    every Claude Code session: `pickle new` turns it on in each
 #    project's .claude/settings.json and installs it for that project only.
 #    A plugin an earlier installer put in your user settings is removed.
 #
@@ -31,7 +31,7 @@ main() {
   local sdk_spec="${PICKLE_SDK_SPEC:-pickle-strategy-sdk}"
   local marketplace="${PICKLE_MARKETPLACE:-PickleTech/pickle-strategist}"
   local marketplace_name="pickle"
-  local plugin="pickle-strategist@${marketplace_name}"
+  local plugin="pickle@${marketplace_name}"
   local environment=""
 
   while [ "$#" -gt 0 ]; do
@@ -89,15 +89,15 @@ TEXT
   fi
   say "Found uv: $(uv --version)"
 
-  # 3. The pickle-strategist command. uv fetches a Python 3.13 if there is none.
-  say "Installing the pickle-strategist command (${sdk_spec})..."
+  # 3. The pickle command. uv fetches a Python 3.13 if there is none.
+  say "Installing the pickle command (${sdk_spec})..."
   uv tool install --upgrade --python '>=3.13' "${sdk_spec}"
   local tool_bin
   tool_bin="$(uv tool dir --bin)"
   export PATH="${tool_bin}:${PATH}"
-  command -v pickle-strategist >/dev/null 2>&1 || fail "pickle-strategist did not install into ${tool_bin}."
+  command -v pickle >/dev/null 2>&1 || fail "pickle did not install into ${tool_bin}."
   uv tool update-shell >/dev/null 2>&1 || true
-  pickle-strategist environment "${environment}"
+  pickle environment "${environment}"
 
   # 4. The Claude plugin.
   if [ "${PICKLE_SKIP_PLUGIN:-0}" = "1" ]; then
@@ -131,20 +131,20 @@ To serve from a laptop through a Pickle tunnel, also install cloudflared
 
 Pickle's strategist tools are installed.
 
-  $(pickle-strategist --version 2>/dev/null || true)
+  $(pickle --version 2>/dev/null || true)
 
 Start a project and open it in Claude Code:
 
-    pickle-strategist new my-firm
+    pickle new my-firm
     cd my-firm
     claude
 
-Then ask Claude to write your first strategy, or run /pickle-strategist:test.
+Then ask Claude to write your first strategy, or run /pickle:test.
 The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md${tunnel_hint}
 TEXT
   case ":${PATH_BEFORE_INSTALL}:" in
     *":${tool_bin}:"*) ;;
-    *) printf '\nOpen a new terminal (or add %s to your PATH) to use pickle-strategist.\n' "${tool_bin}" ;;
+    *) printf '\nOpen a new terminal (or add %s to your PATH) to use pickle.\n' "${tool_bin}" ;;
   esac
 }
 

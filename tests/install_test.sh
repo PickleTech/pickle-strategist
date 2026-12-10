@@ -32,7 +32,7 @@ run_installer "${1:-}"
 echo "--- second run upgrades in place"
 run_installer "${1:-}"
 
-plugin="pickle-strategist@pickle"
+plugin="pickle@pickle"
 if claude plugin list 2>&1 | grep -q "${plugin}"; then
   echo "the installer should not install the plugin for every session" >&2
   exit 1
@@ -48,15 +48,15 @@ if claude plugin list 2>&1 | grep -q "${plugin}"; then
 fi
 
 export PATH="${HOME}/.local/bin:${PATH}"
-pickle-strategist --version
-pickle-strategist environment | grep -q "^staging https://api-staging.pickle-tech.com"
-pickle-strategist --help | grep -q "mcp" || { echo "this SDK has no mcp command" >&2; exit 1; }
+pickle --version
+pickle environment | grep -q "^staging https://api-staging.pickle-tech.com"
+pickle --help | grep -q "mcp" || { echo "this SDK has no mcp command" >&2; exit 1; }
 
 cd "${sandbox}"
-pickle-strategist new ci-firm
+pickle new ci-firm
 cd ci-firm
-grep -q '"pickle-strategist@pickle": true' .claude/settings.json
-pickle-strategist test
+grep -q '"pickle@pickle": true' .claude/settings.json
+pickle test
 
 # Trust the project folder, as a person does on first `claude` there, so
 # Claude Code starts the plugin's MCP server.
@@ -69,7 +69,7 @@ json.dump(data, open(path, "w"))
 PY
 listing="$(claude mcp list 2>&1)"
 echo "${listing}"
-grep "plugin:pickle-strategist:pickle-strategist: pickle-strategist mcp" <<<"${listing}" | grep -q "Connected"
+grep "plugin:pickle:pickle: pickle mcp" <<<"${listing}" | grep -q "Connected"
 
 echo "--- the environment is required, and prod is not open"
 for args in "" "--prod" "--bogus"; do

@@ -21,10 +21,10 @@ curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/i
 
 `--staging` or `--prod` is required and chooses which Pickle your tools talk
 to; only staging is open now. Change it later with
-`pickle-strategist environment staging|prod`.
+`pickle environment staging|prod`.
 
 The installer checks Claude Code is there, installs
-[uv](https://docs.astral.sh/uv/) if needed, installs the `pickle-strategist`
+[uv](https://docs.astral.sh/uv/) if needed, installs the `pickle`
 command (the [`pickle-strategy-sdk`](https://pypi.org/project/pickle-strategy-sdk/)
 package, with its own Python 3.13), and adds Pickle's plugin marketplace to
 Claude Code. The **Pickle strategist** plugin itself is turned on per project
@@ -35,7 +35,7 @@ first: [install.sh](../install.sh).
 ## 2. Create your project
 
 ```sh
-pickle-strategist new my-firm     # your short lowercase strategist name
+pickle new my-firm     # your short lowercase strategist name
 cd my-firm
 claude
 ```
@@ -44,18 +44,18 @@ claude
 
 | Path | What it is |
 | :- | :- |
-| `pickle-strategist.toml` | Your strategist name, public key, and the list of strategies |
+| `pickle.toml` | Your strategist name, public key, and the list of strategies |
 | `strategies/first.py` | Your first strategy, which trades nothing yet |
 | `tests/test_first.py` | Its test, against the contract's example requests |
 | `CLAUDE.md` | Rules for Claude in this project |
 | `.claude/settings.json` | Turns on the Pickle plugin for this project only |
 
-It also creates your signing key in `~/.config/pickle-strategist/my-firm.key`.
+It also creates your signing key in `~/.config/pickle/my-firm.key`.
 That file is how Pickle knows a request comes from you. **Back it up, and
 never commit or share it.** The project holds only the public half.
 
 When Claude Code is installed, `new` also runs
-`claude plugin install pickle-strategist@pickle --scope project` in the
+`claude plugin install pickle@pickle --scope project` in the
 project. In a project made before SDK 0.11.0, or in a clone of your project on
 another machine, run that command yourself from the project folder.
 
@@ -72,7 +72,7 @@ inside the project folder: the `CLAUDE.md` that `new` wrote there, together
 with the plugin, tells Claude it's working on a Pickle strategy.
 
 The plugin gives Claude the SDK's guide, the contract's example requests and
-the project's checks through the local `pickle-strategist` MCP server, and
+the project's checks through the local `pickle` MCP server, and
 the `pickle-strategy` skill tells it the rules a strategy follows. Claude
 runs the checks after each change.
 
@@ -80,31 +80,31 @@ Slash commands:
 
 | Command | Does |
 | :- | :- |
-| `/pickle-strategist:add NAME [what it does]` | Add a strategy, its test and its catalog entry |
-| `/pickle-strategist:test` | Check every strategy and the catalog, and run your tests |
-| `/pickle-strategist:list` | List the project's strategies (the first is the sandbox's default) |
-| `/pickle-strategist:register --tunnel --email EMAIL [--invite CODE]` | Register with Pickle (see step 5) |
-| `/pickle-strategist:serve --tunnel` | The command that serves your strategies to Pickle |
-| `/pickle-strategist:sandbox` | Pickle's checks, then a sandbox run once approved |
-| `/pickle-strategist:backtest [STRATEGY] --start YYYY-MM-DD` | Backtest a strategy over history with Pickle's simulator |
+| `/pickle:add NAME [what it does]` | Add a strategy, its test and its catalog entry |
+| `/pickle:test` | Check every strategy and the catalog, and run your tests |
+| `/pickle:list` | List the project's strategies (the first is the sandbox's default) |
+| `/pickle:register --tunnel --email EMAIL [--invite CODE]` | Register with Pickle (see step 5) |
+| `/pickle:serve --tunnel` | The command that serves your strategies to Pickle |
+| `/pickle:sandbox` | Pickle's checks, then a sandbox run once approved |
+| `/pickle:backtest [STRATEGY] --start YYYY-MM-DD` | Backtest a strategy over history with Pickle's simulator |
 
 The same, without Claude:
 
 ```sh
-pickle-strategist add second   # a new strategy
-pickle-strategist test         # every strategy against the golden requests
-pickle-strategist list         # the project's strategies, in catalog order
+pickle add second   # a new strategy
+pickle test         # every strategy against the golden requests
+pickle list         # the project's strategies, in catalog order
 uv run pytest                  # your own tests
 ```
 
-Inside a project, `pickle-strategist test`, `add` and `serve` run themselves in
+Inside a project, `pickle test`, `add` and `serve` run themselves in
 the project's own environment (its `.venv`), so you never need `uv run` for
 them.
 
 ## 4. Serve
 
 ```sh
-pickle-strategist serve --pickle-signature
+pickle serve --pickle-signature
 ```
 
 This serves every strategy at `/<name>/strategy` and the catalog at
@@ -115,55 +115,55 @@ Pickle must reach it over public HTTPS, in one of two ways:
   pass it with `--public-host HOST`.
 - **A Pickle tunnel**, for a laptop or any machine that is not public.
   Register with `--tunnel` (step 5), then serve with
-  `pickle-strategist serve --pickle-signature --tunnel`. This needs
+  `pickle serve --pickle-signature --tunnel`. This needs
   [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
   (`brew install cloudflared` on a Mac). A tunnelled server serves paper
   accounts only, and misses runs while your machine sleeps.
 
 ## 5. Register
 
-> If `pickle-strategist --help` lists no `register`, rerun the installer to
+> If `pickle --help` lists no `register`, rerun the installer to
 > upgrade.
 
-Ask Claude to register (`/pickle-strategist:register`), or run it yourself.
+Ask Claude to register (`/pickle:register`), or run it yourself.
 `--email` is required; `--invite` takes the invite code Pickle sent you (without
 one, a person at Pickle approves you). On a laptop, with a tunnel:
 
 ```sh
-pickle-strategist register --tunnel --email you@example.com --invite YOUR-CODE
-pickle-strategist serve --pickle-signature --tunnel    # leave it running
+pickle register --tunnel --email you@example.com --invite YOUR-CODE
+pickle serve --pickle-signature --tunnel    # leave it running
 ```
 
 On your own public host:
 
 ```sh
-pickle-strategist register --endpoint https://your-host --email you@example.com --invite YOUR-CODE
-pickle-strategist serve --pickle-signature --public-host your-host
+pickle register --endpoint https://your-host --email you@example.com --invite YOUR-CODE
+pickle serve --pickle-signature --public-host your-host
 ```
 
 Within about five minutes Pickle checks, without a person: that it can reach
 your server, that your catalog is valid, and that a signed test request gets a
 valid answer. Then, in another terminal in the project folder:
 
-- `pickle-strategist status` shows your registration and its checks.
+- `pickle status` shows your registration and its checks.
   `register`, `status` and `sandbox` print a short summary; add `--json` for
   Pickle's whole answer.
-- `pickle-strategist sandbox [STRATEGY] [--settings JSON]` has Pickle call
-  one strategy (by default the first in `pickle-strategist list`) as it will
+- `pickle sandbox [STRATEGY] [--settings JSON]` has Pickle call
+  one strategy (by default the first in `pickle list`) as it will
   for real, with a fake account, and shows the request, your ticket and the
   simulated execution.
 
-Once approved, `pickle-strategist deployments` lists your deployments and
-`pickle-strategist executions DEPLOYMENT` shows what Pickle ran and traded.
+Once approved, `pickle deployments` lists your deployments and
+`pickle executions DEPLOYMENT` shows what Pickle ran and traded.
 
-Registered (pending or approved), `pickle-strategist backtest [STRATEGY]
+Registered (pending or approved), `pickle backtest [STRATEGY]
 --start 2021-01-01 [--cadence daily|weekly|monthly] [--settings JSON]` has
 Pickle replay history against your running server and prints the return,
-volatility, worst drawdown and rejected trades; `pickle-strategist console`
+volatility, worst drawdown and rejected trades; `pickle console`
 shows your backtests as charts beside your deployments' live records. Needs
 pickle-strategy-sdk 0.11.0 or later for the Claude tools.
 
-If your key is ever exposed, `pickle-strategist key rotate` registers a new
+If your key is ever exposed, `pickle key rotate` registers a new
 one, signed by the old. If you lose it, contact Pickle to replace it.
 
 ## 6. Investors
@@ -173,9 +173,9 @@ login, entered only in Pickle's web form. You never handle an investor's
 password, and neither does Claude.
 
 ```sh
-pickle-strategist investors add "Pat Doe"   # prints a one-time link to send Pat
-pickle-strategist investors                 # your investors, and who has connected
-pickle-strategist investors link cus_...    # a new link, if the first expired
+pickle investors add "Pat Doe"   # prints a one-time link to send Pat
+pickle investors                 # your investors, and who has connected
+pickle investors link cus_...    # a new link, if the first expired
 ```
 
 A link works once, for 48 hours (`--hours` for up to 14 days). You have up

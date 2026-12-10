@@ -27,14 +27,14 @@
     <h2>2. Install Pickle's strategist tools</h2>
     <p>Paste this into a terminal:</p>
     <div class="command"><code>curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging</code><button type="button" aria-label="Copy the Pickle install command">Copy</button></div>
-    <p class="note">It installs <a href="https://docs.astral.sh/uv/">uv</a> if you need it, the <code class="inline">pickle-strategist</code> command and Pickle's plugin marketplace for Claude Code. <code class="inline">--staging</code> points your tools at Pickle staging, which trades paper (simulated) accounts. Production isn't open yet. Run the command again any time to upgrade. <a href="https://github.com/PickleTech/pickle-strategist/blob/main/install.sh">Read the script</a> first if you like.</p>
+    <p class="note">It installs <a href="https://docs.astral.sh/uv/">uv</a> if you need it, the <code class="inline">pickle</code> command and Pickle's plugin marketplace for Claude Code. <code class="inline">--staging</code> points your tools at Pickle staging, which trades paper (simulated) accounts. Production isn't open yet. Run the command again any time to upgrade. <a href="https://github.com/PickleTech/pickle-strategist/blob/main/install.sh">Read the script</a> first if you like.</p>
 
     <h2>3. Create your project</h2>
     <p>Pick a short lowercase name for yourself as a strategist:</p>
-    <pre>pickle-strategist new my-firm
+    <pre>pickle new my-firm
 cd my-firm
 claude</pre>
-    <p class="note"><code class="inline">new</code> also creates your signing key in <code class="inline">~/.config/pickle-strategist/</code>. Back it up, and never commit or share it. It turns on the Pickle plugin for Claude Code in this project only.</p>
+    <p class="note"><code class="inline">new</code> also creates your signing key in <code class="inline">~/.config/pickle/</code>. Back it up, and never commit or share it. It turns on the Pickle plugin for Claude Code in this project only.</p>
 
     <h2>4. Ask Claude to build your strategy</h2>
     <p>Describe what it should do, for example:</p>
@@ -43,22 +43,22 @@ claude</pre>
 either drifts more than 5 points.</pre>
     <p class="note">Run <code class="inline">claude</code> from inside the project folder. The <code class="inline">CLAUDE.md</code> that <code class="inline">new</code> wrote there, and the Pickle plugin, tell Claude it's working on a Pickle strategy. <code class="inline">first</code> is the empty starter strategy <code class="inline">new</code> created.</p>
     <p>Claude writes it, then checks it against Pickle's contract. Run the check yourself any time:</p>
-    <div class="command"><code>/pickle-strategist:test</code><button type="button" aria-label="Copy the test command">Copy</button></div>
+    <div class="command"><code>/pickle:test</code><button type="button" aria-label="Copy the test command">Copy</button></div>
 
     <h2>5. Register with Pickle</h2>
     <p>On a laptop, Pickle reaches your strategies through a tunnel. Give your email and the invite code Pickle sent you:</p>
-    <div class="command"><code>/pickle-strategist:register --tunnel --email you@example.com --invite YOUR-CODE</code><button type="button" aria-label="Copy the register command">Copy</button></div>
+    <div class="command"><code>/pickle:register --tunnel --email you@example.com --invite YOUR-CODE</code><button type="button" aria-label="Copy the register command">Copy</button></div>
     <p class="note">No invite code? Leave out <code class="inline">--invite</code> and someone at Pickle approves you. On your own public server, use <code class="inline">--endpoint https://your-host</code> instead of <code class="inline">--tunnel</code>.</p>
 
     <h2>6. Serve your strategies</h2>
-    <div class="command"><code>/pickle-strategist:serve --tunnel</code><button type="button" aria-label="Copy the serve command">Copy</button></div>
+    <div class="command"><code>/pickle:serve --tunnel</code><button type="button" aria-label="Copy the serve command">Copy</button></div>
     <p class="note">Claude gives you the command to leave running in a second terminal, in the project folder. The tunnel needs <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/">cloudflared</a> (<code class="inline">brew install cloudflared</code> on a Mac). While it runs, Pickle checks your registration, within about five minutes.</p>
 
     <h2>7. Try it in the sandbox</h2>
-    <div class="command"><code>/pickle-strategist:sandbox</code><button type="button" aria-label="Copy the sandbox command">Copy</button></div>
+    <div class="command"><code>/pickle:sandbox</code><button type="button" aria-label="Copy the sandbox command">Copy</button></div>
     <p>Claude shows Pickle's checks. Once you're approved, Pickle calls your strategy with a fake account, exactly as it will for real, and Claude shows the trades it asked for and the simulated fills.</p>
 
-    <p class="note">Prefer the terminal? The full guide has the same steps as plain <code class="inline">pickle-strategist</code> commands.</p>
+    <p class="note">Prefer the terminal? The full guide has the same steps as plain <code class="inline">pickle</code> commands.</p>
     <p><a class="button" href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md">Read the full guide</a></p>
   </main>
   <footer>© Pickle Technologies · <a href="https://github.com/PickleTech/pickle-strategist/issues">Report a problem</a></footer>
