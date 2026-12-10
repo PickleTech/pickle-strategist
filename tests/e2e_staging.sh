@@ -3,8 +3,8 @@
 # install, new, test, register --tunnel, serve --tunnel, status, sandbox.
 #
 #   tests/e2e_staging.sh --email you@example.com [--invite CODE] [--installer PATH]
-#                        [--cleanup] [--ssh root@staging.pickle-tech.com]
-#   tests/e2e_staging.sh --cleanup-only e2e-NNNN [--ssh HOST]
+#                        [--cleanup --ssh TARGET]
+#   tests/e2e_staging.sh --cleanup-only e2e-NNNN --ssh TARGET
 #
 # It installs (or upgrades) the tools for real in your HOME, creates a throwaway
 # project under a temp folder with a strategist named e2e-<random> and registers
@@ -13,15 +13,16 @@
 # for an operator, so the sandbox step is skipped.
 #
 # --cleanup removes what the run made when it ends, passed or failed: the temp
-# project, the strategist's key in ~/.config/pickle-strategist, and, over ssh to
-# --ssh as an operator, everything staging holds for the name (`pickle-platform
+# project, the strategist's key in ~/.config/pickle, and, over ssh to
+# --ssh TARGET (an operator's root login on the staging server; or set
+# PICKLE_STAGING_SSH), everything staging holds for the name (`pickle-admin
 # strategist remove`: registration, strategist, deployments, tunnel, runs).
 # Without it all of that stays (Pickle expires an unapproved registration after
 # 7 days). --cleanup-only does the same for an earlier run's name, and nothing else.
 set -euo pipefail
 
 email="" invite="" installer="" cleanup="" cleanup_only=""
-ssh_host="root@staging.pickle-tech.com"
+ssh_host="${PICKLE_STAGING_SSH:-}"
 while (($#)); do
   case "$1" in
     --email) email="${2:?--email needs a value}"; shift 2 ;;
@@ -35,19 +36,29 @@ while (($#)); do
   esac
 done
 
-key_home="${PICKLE_STRATEGIST_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/pickle-strategist}"
+if [[ (-n "$cleanup" || -n "$cleanup_only") && -z "$ssh_host" ]]; then
+  echo "--cleanup removes the strategist from staging over ssh: pass --ssh TARGET (or set PICKLE_STAGING_SSH)" >&2
+  exit 2
+fi
+
+key_home="${PICKLE_STRATEGIST_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/pickle}"
 
 # Remove what staging holds for a name, as an operator over ssh, and the local key.
 remove_strategist() {
   local target="$1"
   [[ "$target" =~ ^e2e-[0-9]+$ ]] || { echo "not an e2e strategist name: $target" >&2; return 1; }
   rm -f "$key_home/$target.key"
+  if [[ -z "$ssh_host" ]]; then
+    echo "removed the key of $target; to remove it from staging, pass --ssh TARGET or ask an operator to run" >&2
+    echo "  pickle-admin strategist remove --name $target --operator NAME" >&2
+    return 1
+  fi
   # shellcheck disable=SC2029 # the name is checked above and expands here on purpose
-  if ssh -o BatchMode=yes "$ssh_host" "sudo -u pickle bash -c 'set -a && . /etc/pickle/ledger.env && { [[ ! -r /etc/pickle/cloudflare.env ]] || . /etc/pickle/cloudflare.env; } && set +a && /opt/pickle/.venv/bin/pickle-platform strategist remove --name $target --operator e2e-script'"; then
+  if ssh -o BatchMode=yes "$ssh_host" "pickle-admin strategist remove --name $target --operator e2e-script"; then
     echo "removed $target from staging and its key from $key_home"
   else
     echo "could not remove $target from staging over ssh to $ssh_host; an operator can run" >&2
-    echo "  pickle-platform strategist remove --name $target --operator NAME" >&2
+    echo "  pickle-admin strategist remove --name $target --operator NAME" >&2
     return 1
   fi
 }
@@ -75,8 +86,8 @@ else
     | bash -s -- --staging || fail "the installer failed"
 fi
 export PATH="$HOME/.local/bin:$PATH"
-pickle-strategist --version
-[[ "$(pickle-strategist environment)" == *staging* ]] || fail "the environment is not staging"
+pickle --version
+[[ "$(pickle environment)" == *staging* ]] || fail "the environment is not staging"
 
 say "Create a project"
 work="$(mktemp -d)"
@@ -100,12 +111,12 @@ finish() {
 }
 trap finish EXIT
 cd "$work"
-pickle-strategist new "$name" || fail "pickle-strategist new failed"
+pickle new "$name" || fail "pickle new failed"
 cd "$name"
 echo "project: $work/$name"
 
 say "Test the starter strategy"
-pickle-strategist test || fail "pickle-strategist test failed"
+pickle test || fail "pickle test failed"
 uv run pytest -q || fail "the project's own tests failed"
 
 say "Register with a tunnel"
@@ -113,11 +124,11 @@ args=(register --tunnel --email "$email")
 [[ -n "$invite" ]] && args+=(--invite "$invite")
 # Set before the attempt: a register that fails late may still have made the registration.
 registered=1
-pickle-strategist "${args[@]}" || fail "register failed (its message says why)"
+pickle "${args[@]}" || fail "register failed (its message says why)"
 
 say "Serve through the tunnel"
 log="$work/serve.log"
-pickle-strategist serve --pickle-signature --tunnel >"$log" 2>&1 &
+pickle serve --pickle-signature --tunnel >"$log" 2>&1 &
 server=$!
 sleep 15
 kill -0 "$server" 2>/dev/null || { cat "$log"; fail "serve exited"; }
@@ -126,7 +137,7 @@ echo "serving (log: $log)"
 say "Wait for Pickle's checks (every 5 minutes; up to 12)"
 status=pending
 for _ in $(seq 1 72); do
-  answer="$(pickle-strategist status --json)" || fail "status failed"
+  answer="$(pickle status --json)" || fail "status failed"
   status="$(json "d['status']" <<<"$answer")"
   checked="$(json "d.get('checked_at') or ''" <<<"$answer")"
   if [[ "$status" != pending || -n "$checked" ]]; then break; fi
@@ -137,9 +148,9 @@ echo "$answer"
 
 if [[ "$status" == approved ]]; then
   say "Sandbox run"
-  pickle-strategist sandbox || fail "the sandbox run failed"
+  pickle sandbox || fail "the sandbox run failed"
   say "Deployments"
-  pickle-strategist deployments || fail "deployments failed"
+  pickle deployments || fail "deployments failed"
 else
   say "Sandbox skipped: the registration is $status (approval needs an invite or an operator)"
 fi
@@ -148,5 +159,5 @@ if [[ -n "$cleanup" ]]; then
   printf '\nPASSED: %s on staging (status %s)\n' "$name" "$status"
 else
   printf '\nPASSED: %s on staging (status %s). Project left in %s\n' "$name" "$status" "$work/$name"
-  printf 'Remove it all later with: tests/e2e_staging.sh --cleanup-only %s\n' "$name"
+  printf 'Remove it all later with: tests/e2e_staging.sh --cleanup-only %s --ssh TARGET\n' "$name"
 fi

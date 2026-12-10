@@ -6,9 +6,9 @@
   },
   "plugins": [
     {
-      "name": "pickle-strategist",
+      "name": "pickle",
       "source": "./plugin",
-      "description": "Create, test, serve and register Pickle strategies, with the local pickle-strategist MCP server.",
+      "description": "Create, test, serve and register Pickle strategies, with the local pickle MCP server.",
       "category": "development"
     }
   ]

@@ -1,6 +1,6 @@
 ---
 name: pickle-strategy
-description: Write, change or debug a Pickle trading strategy in a pickle-strategist project (a directory with pickle-strategist.toml). Use when the user asks to build a strategy, change what one trades, add settings, or fix a failing strategy test.
+description: Write, change or debug a Pickle trading strategy in a pickle project (a directory with pickle.toml). Use when the user asks to build a strategy, change what one trades, add settings, or fix a failing strategy test.
 ---
 
 # Writing a Pickle strategy
@@ -13,7 +13,7 @@ never talks to a broker itself.
 
 ## Before you write code
 
-1. Call the `contract_guide` tool of the `pickle-strategist` MCP server and
+1. Call the `contract_guide` tool of the `pickle` MCP server and
    read it. It is the SDK's own guide for the installed version.
 2. Call `project_info` to see the strategist's name and existing strategies.
 3. For the shape of real input, call `golden_requests`.
@@ -23,13 +23,13 @@ never talks to a broker itself.
 - One strategy per module in `strategies/`, a function decorated with
   `@strategy_service` that takes a `TicketRequest` and returns a `TradeTicket`.
 - Add a strategy only with the `add_strategy` tool (or
-  `pickle-strategist add NAME`). Never add, remove or rename entries in the
-  `[[strategies]]` list in `pickle-strategist.toml`, and never change an
+  `pickle add NAME`). Never add, remove or rename entries in the
+  `[[strategies]]` list in `pickle.toml`, and never change an
   entry's `name` or `target`.
 - Whenever you write or change what a strategy does, set its entry's `title`
   (a few words, such as "60/40 VTI/BND rebalance") and `description` (one or
   two plain sentences an investor reads in Pickle's console) in
-  `pickle-strategist.toml`. These two fields are the only ones you edit by
+  `pickle.toml`. These two fields are the only ones you edit by
   hand; the placeholders `add` writes ("First", empty description) must not
   survive your change.
 - The ticket must answer its request: `request_id=request.request_id`, a new
@@ -43,7 +43,7 @@ never talks to a broker itself.
 - A strategy must be deterministic for a given request and fast: no network
   calls during a request unless the user insists and understands the risk.
 - Never read or write the strategist's private key
-  (`~/.config/pickle-strategist/`), and never put secrets in the project.
+  (`~/.config/pickle/`), and never put secrets in the project.
 
 ## After every change
 
@@ -58,7 +58,7 @@ request it answers.
 
 ## Backtesting
 
-Once the strategist is registered and `pickle-strategist serve` runs the
+Once the strategist is registered and `pickle serve` runs the
 current code, the `backtest` tool has Pickle replay history against the
 strategy: it calls the registered endpoint once per session with a simulated
 account, fills the trades at that session's Treasury quotes (buys at the ask,

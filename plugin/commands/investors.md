@@ -18,7 +18,7 @@ username yourself. Once an investor has connected, Pickle sets the mandate on
 their account.
 
 If Pickle says the registration is not approved, say investors come after
-approval and suggest `/pickle-strategist:sandbox` to check its status. If the
+approval and suggest `/pickle:sandbox` to check its status. If the
 tool says this SDK has no `investors` yet, say to run
 `uv tool upgrade pickle-strategy-sdk` (0.11.0 or later). The same command for
-the user's own terminal is `pickle-strategist investors`.
+the user's own terminal is `pickle investors`.
