@@ -8,7 +8,7 @@
     {
       "name": "pickle",
       "source": "./plugin",
-      "description": "Create, test, serve and register Pickle strategies, with the local pickle MCP server.",
+      "description": "Onboard, write, test, serve and register Pickle strategies by talking to Claude: one skill that drives the pickle command.",
       "category": "development"
     }
   ]

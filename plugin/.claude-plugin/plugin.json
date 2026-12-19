@@ -1,11 +1,18 @@
 {
   "name": "pickle",
   "displayName": "Pickle strategist",
-  "version": "0.2.0",
-  "description": "Create, test, serve, register and backtest Pickle strategies. Needs the pickle command (pip package pickle-strategy-sdk), which the installer at https://pickle-tech.com/get-started/ sets up.",
-  "author": { "name": "Pickle Technologies", "url": "https://pickle-tech.com" },
+  "version": "0.3.0",
+  "description": "One skill, `pickle`, that guides a strategist from an empty folder to an approved Pickle strategy server by driving the pickle command (pip package pickle-strategy-sdk, set up by the installer at https://pickle-tech.com/get-started/).",
+  "author": {
+    "name": "Pickle Technologies",
+    "url": "https://pickle-tech.com"
+  },
   "homepage": "https://github.com/PickleTech/pickle-strategist",
   "repository": "https://github.com/PickleTech/pickle-strategist",
   "license": "Apache-2.0",
-  "keywords": ["pickle", "trading", "strategy", "mcp"]
+  "keywords": [
+    "pickle",
+    "trading",
+    "strategy"
+  ]
 }

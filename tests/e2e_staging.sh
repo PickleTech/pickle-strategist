@@ -80,10 +80,10 @@ command -v cloudflared >/dev/null || fail "cloudflared is not on PATH (brew inst
 
 say "Install the strategist tools for staging"
 if [[ -n "$installer" ]]; then
-  bash "$installer" --staging || fail "the installer failed"
+  PICKLE_SKIP_PROJECT=1 bash "$installer" --staging || fail "the installer failed"
 else
   curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh \
-    | bash -s -- --staging || fail "the installer failed"
+    | PICKLE_SKIP_PROJECT=1 bash -s -- --staging || fail "the installer failed"
 fi
 export PATH="$HOME/.local/bin:$PATH"
 pickle --version
@@ -111,7 +111,7 @@ finish() {
 }
 trap finish EXIT
 cd "$work"
-pickle new "$name" || fail "pickle new failed"
+pickle new "$name" --no-launch || fail "pickle new failed"
 cd "$name"
 echo "project: $work/$name"
 
