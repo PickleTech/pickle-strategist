@@ -10,18 +10,23 @@
 # 2. Installs uv (https://docs.astral.sh/uv/) if it is missing.
 # 3. Installs the pickle command (PyPI: pickle-strategy-sdk) as a uv tool.
 # 4. Adds the Pickle plugin marketplace to Claude Code. The pickle
-#    plugin (skills, commands and the local MCP server) is not installed for
+#    plugin (one skill that drives the pickle command) is not installed for
 #    every Claude Code session: `pickle new` turns it on in each
 #    project's .claude/settings.json and installs it for that project only.
 #    A plugin an earlier installer put in your user settings is removed.
+# 5. In a terminal, asks for a strategist name and runs `pickle new` with it,
+#    which makes the project in the current folder and offers to start Claude
+#    Code there. Enter skips it, so running the installer again to upgrade
+#    makes nothing; without a terminal (CI) it is skipped.
 #
 # Running it again upgrades everything. It never asks for a password and never
-# writes outside your home directory.
+# writes outside your home directory and the project folder you name.
 #
 # Settings, for testing or pinning (all optional):
 #   PICKLE_SDK_SPEC        what `uv tool install` installs (default: pickle-strategy-sdk)
 #   PICKLE_MARKETPLACE     the plugin marketplace (default: PickleTech/pickle-strategist)
 #   PICKLE_SKIP_PLUGIN=1   install the command only, not the Claude marketplace
+#   PICKLE_SKIP_PROJECT=1  don't offer to create a project
 
 # Everything is inside main, which runs only once the whole script has
 # downloaded: a cut-off download cannot run half an installer.
@@ -133,19 +138,37 @@ Pickle's strategist tools are installed.
 
   $(pickle --version 2>/dev/null || true)
 
-Start a project and open it in Claude Code:
-
-    pickle new my-firm
-    cd my-firm
-    claude
-
-Then ask Claude to write your first strategy, or run /pickle:test.
 The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md${tunnel_hint}
 TEXT
   case ":${PATH_BEFORE_INSTALL}:" in
     *":${tool_bin}:"*) ;;
     *) printf '\nOpen a new terminal (or add %s to your PATH) to use pickle.\n' "${tool_bin}" ;;
   esac
+
+  # 5. A project. The script itself is piped into bash, so the questions read
+  # the terminal directly; with none, as in CI, there is nothing to ask.
+  if [ "${PICKLE_SKIP_PROJECT:-0}" != "1" ] && { : </dev/tty; } 2>/dev/null; then
+    offer_project
+  else
+    cat <<'TEXT'
+
+Start a project, then talk to Claude in it:
+
+    pickle new my-firm
+TEXT
+  fi
+}
+
+offer_project() {
+  local name
+  printf '\nStart a strategist project in %s?\n' "${PWD}"
+  printf 'Your short lowercase strategist name (such as my-firm), or Enter to skip: '
+  IFS= read -r name </dev/tty || name=""
+  if [ -z "${name}" ]; then
+    printf '\nSkipped. Later: pickle new my-firm\n'
+    return 0
+  fi
+  pickle new "${name}" </dev/tty || printf '\nThat did not work; try again with: pickle new NAME\n'
 }
 
 say() { printf '==> %s\n' "$*"; }

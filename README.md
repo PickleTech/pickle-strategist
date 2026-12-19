@@ -17,11 +17,10 @@ Or start at [pickle-tech.com/get-started](https://pickle-tech.com/get-started/),
 | [`install.sh`](install.sh) | The installer (served from GitHub at `raw.githubusercontent.com/.../main/install.sh`) |
 | [`site/`](site) | The pickle-tech.com website, including `/get-started/` (Cloudflare Pages) |
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | The `pickle` Claude Code plugin marketplace |
-| [`plugin/`](plugin) | The `pickle` plugin: skills, slash commands, and the MCP server's configuration |
+| [`plugin/`](plugin) | The `pickle` plugin: one skill, `pickle`, that drives the `pickle` command |
 | [`docs/get-started.md`](docs/get-started.md) | The get-started guide |
 
-The `pickle` command and its MCP server (`pickle mcp`)
-are in the [`pickle-strategy-sdk`](https://pypi.org/project/pickle-strategy-sdk/)
+The `pickle` command is in the [`pickle-strategy-sdk`](https://pypi.org/project/pickle-strategy-sdk/)
 package.
 
 ## Without the installer
@@ -40,8 +39,8 @@ project's `.claude/settings.json` and runs
 
 `tests/install_test.sh` runs the installer in a throwaway home directory
 against this checkout's plugin, and checks the plugin is installed for no
-session but a new project's, and that Claude Code connects its MCP server
-there. CI runs it on Linux and macOS, with `shellcheck` and
+session but a new project's, with its one skill and no MCP server, and that
+without a terminal the installer asks nothing. CI runs it on Linux and macOS, with `shellcheck` and
 `claude plugin validate`.
 
 `tests/e2e_staging.sh --email you@example.com --invite CODE` walks the whole

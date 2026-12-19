@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run install.sh in a throwaway HOME against this checkout's marketplace, then
 # check the command works, the plugin is installed for no session but a
-# project's, and Claude Code connects its MCP server inside the project.
+# project's, and nothing asks for a project without a terminal.
 #
 #   tests/install_test.sh [SDK_SPEC]
 #
@@ -28,9 +28,10 @@ run_installer() {
     bash "${repo}/install.sh" --staging
 }
 
-run_installer "${1:-}"
+run_installer "${1:-}" </dev/null | tee "${sandbox}/out"
+grep -q "pickle new my-firm" "${sandbox}/out"
 echo "--- second run upgrades in place"
-run_installer "${1:-}"
+PICKLE_SKIP_PROJECT=1 run_installer "${1:-}"
 
 plugin="pickle@pickle"
 if claude plugin list 2>&1 | grep -q "${plugin}"; then
@@ -50,7 +51,7 @@ fi
 export PATH="${HOME}/.local/bin:${PATH}"
 pickle --version
 pickle environment | grep -q "^staging https://api-staging.pickle-tech.com"
-pickle --help | grep -q "mcp" || { echo "this SDK has no mcp command" >&2; exit 1; }
+grep -q "server" <<<"$(pickle --help)" || { echo "this SDK has no server command" >&2; exit 1; }
 
 cd "${sandbox}"
 pickle new ci-firm
@@ -58,18 +59,17 @@ cd ci-firm
 grep -q '"pickle@pickle": true' .claude/settings.json
 pickle test
 
-# Trust the project folder, as a person does on first `claude` there, so
-# Claude Code starts the plugin's MCP server.
-python3 - "${HOME}/.claude.json" "$(pwd -P)" <<'PY'
-import json, os, sys
-path, project = sys.argv[1], sys.argv[2]
-data = json.load(open(path)) if os.path.exists(path) else {}
-data.setdefault("projects", {}).setdefault(project, {})["hasTrustDialogAccepted"] = True
-json.dump(data, open(path, "w"))
-PY
-listing="$(claude mcp list 2>&1)"
-echo "${listing}"
-grep "plugin:pickle:pickle: pickle mcp" <<<"${listing}" | grep -q "Connected"
+grep -q "pickle status" CLAUDE.md
+pickle status
+
+echo "--- the project has the plugin's one skill, and no MCP server"
+grep -q "${plugin}" <<<"$(claude plugin list 2>&1)"
+find "${HOME}/.claude/plugins" -path "*skills/pickle/SKILL.md" | grep -q . ||
+  { echo "the plugin's pickle skill is not installed" >&2; exit 1; }
+if find "${HOME}/.claude/plugins" -name ".mcp.json" -path "*pickle*" | grep -q .; then
+  echo "the plugin should have no MCP server" >&2
+  exit 1
+fi
 
 echo "--- the environment is required, and prod is not open"
 for args in "" "--prod" "--bogus"; do

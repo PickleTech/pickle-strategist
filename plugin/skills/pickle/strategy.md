@@ -1,8 +1,3 @@
----
-name: pickle-strategy
-description: Write, change or debug a Pickle trading strategy in a pickle project (a directory with pickle.toml). Use when the user asks to build a strategy, change what one trades, add settings, or fix a failing strategy test.
----
-
 # Writing a Pickle strategy
 
 A Pickle strategy is a plain Python function. Pickle calls it with a
@@ -13,17 +8,17 @@ never talks to a broker itself.
 
 ## Before you write code
 
-1. Call the `contract_guide` tool of the `pickle` MCP server and
-   read it. It is the SDK's own guide for the installed version.
-2. Call `project_info` to see the strategist's name and existing strategies.
-3. For the shape of real input, call `golden_requests`.
+1. Run `pickle guide` and read it. It is the SDK's own guide for the
+   installed version.
+2. Run `pickle list --json` to see the strategist's name and strategies.
+3. For the shape of real input, run `pickle golden` (or
+   `pickle golden ticket-request.json` for one).
 
 ## Rules
 
 - One strategy per module in `strategies/`, a function decorated with
   `@strategy_service` that takes a `TicketRequest` and returns a `TradeTicket`.
-- Add a strategy only with the `add_strategy` tool (or
-  `pickle add NAME`). Never add, remove or rename entries in the
+- Add a strategy only with `pickle add NAME`. Never add, remove or rename entries in the
   `[[strategies]]` list in `pickle.toml`, and never change an
   entry's `name` or `target`.
 - Whenever you write or change what a strategy does, set its entry's `title`
@@ -47,19 +42,23 @@ never talks to a broker itself.
 
 ## After every change
 
-Check `project_info` shows the strategy's real title and description. Run
-the `test_project` tool (all strategies against the contract's golden
-requests, and the catalog) and `run_pytest` (the project's own tests). Fix
-every failure before you report the work done. Add tests of the strategy's
-own logic in `tests/`, building requests from the golden examples.
+Check `pickle list` shows the strategy's real title and description. Run
+`pickle test` (all strategies against the contract's golden requests, and the
+catalog) and `uv run pytest` (the project's own tests), and the other checks
+the project's CLAUDE.md names. Fix every failure before you report the work
+done. Add tests of the strategy's own logic in `tests/`, building requests
+from the golden examples. If the background server is running,
+`pickle server restart` so Pickle calls the new code.
 
-To check a ticket by hand, pass its JSON to `validate_ticket` with the
-request it answers.
+To check a ticket by hand, save its JSON and run
+`pickle validate TICKET.json --golden ticket-request.json` (or
+`--request REQUEST.json`).
 
 ## Backtesting
 
-Once the strategist is registered and `pickle serve` runs the
-current code, the `backtest` tool has Pickle replay history against the
+Once the strategist is registered and the server runs the current code
+(`pickle server restart` after a change), `pickle backtest STRATEGY --start
+YYYY-MM-DD --wait` has Pickle replay history against the
 strategy: it calls the registered endpoint once per session with a simulated
 account, fills the trades at that session's Treasury quotes (buys at the ask,
 sells at the bid, no fees), pays coupons, maturities and fed funds on cash,
@@ -68,6 +67,6 @@ to check a change does what the user meant over real history, not as a
 substitute for `test_project`. `is_backtest(request)` is true for these
 calls; a strategy should not behave differently because of it. Bonds are
 priced per unit of par, a quantity is a face amount, and a TIPS's marks are
-already multiplied by its index ratio. Read past runs with `backtests`, and a
-deployment's live record with `live_performance`. A strategist has ten
+already multiplied by its index ratio. Read past runs with `pickle backtest --list` and `--show bt_...`, and a
+deployment's live record with `pickle performance DEPLOYMENT`. A strategist has ten
 backtests a day, so do not run one after every edit.
