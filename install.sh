@@ -75,7 +75,7 @@ $(usage)"
 
   # 2. The pickle command. uv fetches a Python 3.13 if there is none.
   say "Installing the pickle command (${sdk_spec})..."
-  uv tool install --upgrade --python '>=3.13' "${sdk_spec}"
+  uv tool install --upgrade --refresh-package pickle-strategy-sdk --python '>=3.13' "${sdk_spec}"
   local tool_bin
   tool_bin="$(uv tool dir --bin)"
   export PATH="${tool_bin}:${PATH}"
