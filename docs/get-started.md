@@ -21,6 +21,11 @@ terminal, in the folder where you want your project:
 curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging
 ```
 
+If Pickle emailed you an invite, open its link and copy the command its page
+shows instead: it is the same command with `--invite` and a six-digit code,
+which your new project keeps so Claude can register you without asking for a
+code.
+
 `--staging` or `--prod` is required and chooses which Pickle your tools talk
 to; only staging is open now. Change it later with
 `pickle environment staging|prod`.
@@ -99,14 +104,14 @@ for you. After the first message, Claude begins registering you right away. Late
 `pickle status`, which says where you are and what comes next, and takes you
 through the rest:
 
-1. **Registering.** Claude asks for your contact email and whether Pickle
-   sent you an invite code. If it did, a small window opens on your screen
-   for you to paste the code into: it goes straight to Pickle, and Claude
-   never sees it. With an invite code, Pickle approves you by itself once its
-   checks pass; without one, a person at Pickle approves you afterwards.
-   Either way works. Where no window can open (over SSH, for example), run
-   `pickle invite` in your own terminal in the project; it saves the code
-   privately for Claude's next `pickle register`.
+1. **Registering.** Claude asks for your contact email. If you installed
+   with the command from your invite page, your project already has your
+   invite code. Otherwise Claude asks whether Pickle emailed you an invite;
+   if so, open its link again and give Claude the six-digit code the page
+   shows. A code works once and for 30 minutes, so it is fine to type it in
+   the chat. With an invite, Pickle approves you by itself once its checks
+   pass; without one, a person at Pickle approves you afterwards. Either way
+   works.
 2. **Serving.** Right after registering, before you have any strategy,
    Claude starts your server in the background, through a Pickle tunnel if
    your machine isn't public (it needs
@@ -140,7 +145,7 @@ pickle status                    # where you are, and the next step
 pickle test && uv run pytest     # check every strategy, and run your tests
 pickle add "60/40 VTI/BND rebalance"   # a new strategy, by its title
 pickle list                      # your strategies, by title
-pickle register --tunnel --email you@example.com --ask-invite   # or without, if no code
+pickle register --tunnel --email you@example.com --invite 483920   # or without, if no invite
 pickle server start --tunnel     # serve in the background (or --public-host HOST)
 pickle server restart            # after every change to a strategy's code
 pickle server logs | status | stop

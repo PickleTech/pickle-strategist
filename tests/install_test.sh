@@ -46,7 +46,11 @@ expect "staging https://api-staging.pickle-tech.com" "${sandbox}/env"
 
 cd "${sandbox}"
 pickle new ci-firm >"${sandbox}/new"
-expect "&& pickle claude" "${sandbox}/new"
+expect "Your private key is" "${sandbox}/new"
+echo "--- an invite code from the installer is kept in the new project"
+grep -qF -- "--invite" <<<"$(pickle new --help 2>/dev/null)" || { echo 'the installer passes --invite to pickle new; this SDK needs 0.22.0 or later' >&2; exit 1; }
+pickle new invited-firm --no-git --invite 483920 >/dev/null
+test "$(cat invited-firm/.pickle/invite)" = 483920 || { echo "pickle new did not keep the invite code" >&2; exit 1; }
 cd ci-firm
 pickle test
 
@@ -58,7 +62,7 @@ expect "pickle status --json" CLAUDE.md
 pickle status
 
 echo "--- the environment is required, and prod is not open"
-for args in "" "--prod" "--bogus"; do
+for args in "" "--prod" "--bogus" "--staging --invite" "--staging --invite 12;3"; do
   # shellcheck disable=SC2086 # word splitting is the point: "" passes nothing
   if bash "${repo}/install.sh" ${args} >"${sandbox}/out" 2>&1; then
     echo "the installer should have refused: '${args}'" >&2
