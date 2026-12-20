@@ -168,7 +168,15 @@ offer_project() {
     printf '\nSkipped. Later: pickle new my-firm\n'
     return 0
   fi
-  pickle new "${name}" </dev/tty || printf '\nThat did not work; try again with: pickle new NAME\n'
+  if pickle new "${name}" </dev/tty; then
+    return 0
+  fi
+  if [ -f "${name}/pickle.toml" ]; then
+    printf '\nYour project %s is ready, but Claude Code did not start. Start it with: cd %s && claude\n' \
+      "${PWD}/${name}" "${PWD}/${name}"
+  else
+    printf '\nThat did not work; try again with: pickle new NAME\n'
+  fi
 }
 
 say() { printf '==> %s\n' "$*"; }
