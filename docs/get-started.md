@@ -67,6 +67,9 @@ Open the project folder in Claude:
   tab, choose **Local** in the environment selector under the message box,
   then the folder button beside it, **Open folder…**, and pick `my-firm`
   ([the app's own steps](https://code.claude.com/docs/en/desktop-quickstart)).
+  Leave the session's worktree option off: a strategist project works in
+  one folder, and if a session does open in a worktree, `pickle` and Claude
+  still use the main project folder.
 - **Terminal:** `cd my-firm && claude`.
 
 The skill lives in the project, so both find it with nothing else to install.
