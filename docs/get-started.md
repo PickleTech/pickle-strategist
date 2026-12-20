@@ -63,14 +63,20 @@ never commit or share it.** The project holds only the public half.
 Open the project folder in Claude:
 
 - **Claude desktop app:** run the `open 'claude://code/new?folder=…'` line
-  that `pickle new` prints and confirm the folder in the app. Or in the Code
+  that `pickle new` prints, confirm the folder in the app, and press Enter to
+  send the first message it fills in. Or in the Code
   tab, choose **Local** in the environment selector under the message box,
   then the folder button beside it, **Open folder…**, and pick `my-firm`
   ([the app's own steps](https://code.claude.com/docs/en/desktop-quickstart)).
   Leave the session's worktree option off: a strategist project works in
   one folder, and if a session does open in a worktree, `pickle` and Claude
   still use the main project folder.
-- **Terminal:** `cd my-firm && claude`.
+- **Terminal:** run the `cd my-firm && claude '…'` line that `pickle new`
+  prints; it sends the first message for you.
+
+The first message is "Set me up as a Pickle strategist: register me, help me
+create my first strategy, and start my server." Type it yourself if you open
+the folder another way.
 
 The skill lives in the project, so both find it with nothing else to install.
 To upgrade, run the installer again; Claude refreshes the project's skill the
@@ -78,8 +84,7 @@ next time it checks where you are.
 
 From here you work in plain conversation; there are no commands to learn.
 The project's skill, `pickle`, teaches Claude to drive the `pickle` command
-for you. Say hello in a new project and Claude begins registering you right
-away. Later, start with something like "where am I?"; Claude runs
+for you. After the first message, Claude begins registering you right away. Later, start with something like "where am I?"; Claude runs
 `pickle status`, which says where you are and what comes next, and takes you
 through the rest:
 
@@ -105,8 +110,8 @@ through the rest:
    sleeps.
 4. **Approval.** While the server runs, Pickle checks it within about five
    minutes: that it can reach it, that your catalog is valid, and that a
-   signed test request gets a valid answer. Ask Claude "where am I?" at any
-   time.
+   signed test request gets a valid answer. Then Claude offers a first
+   backtest of your strategy. Ask Claude "where am I?" at any time.
 5. **After approval.** Ask Claude to try a strategy in Pickle's sandbox, to
    backtest it over history, or to add an investor. An investor gets a
    one-time link where they enter their own IBKR paper login. You never handle
