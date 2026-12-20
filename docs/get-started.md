@@ -38,7 +38,7 @@ lowercase name such as `my-firm`. It makes the project in a new folder of that
 name, in the folder you ran it from. Press Enter to skip it (when you rerun
 the installer to upgrade, say). Without a terminal, as in CI, it asks nothing.
 
-Last, it runs `pickle open` in the project, which asks where to open it:
+Last, it runs `pickle claude` in the project, which asks where to open it:
 with `claude` in this terminal, in the Claude desktop app (macOS), or not now
 (Enter). If you pick one, the next step is already done: just talk in the
 terminal, or confirm the folder and press Enter in the desktop app.
@@ -68,10 +68,10 @@ never commit or share it.** The project holds only the public half.
 If you said not now, open the project in Claude whenever you're ready:
 
 ```sh
-cd my-firm && pickle open
+cd my-firm && pickle claude
 ```
 
-It asks the same question. `pickle open terminal` and `pickle open desktop`
+It asks the same question. `pickle claude terminal` and `pickle claude desktop`
 skip it.
 
 - **Claude desktop app:** confirm the folder in the app, and press Enter to

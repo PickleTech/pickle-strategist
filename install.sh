@@ -14,7 +14,7 @@
 #    which makes the project in the current folder, with Pickle's Claude skill
 #    inside it. Enter skips it, so running the installer again to upgrade
 #    makes nothing; without a terminal (CI) it is skipped.
-# 4. Then runs `pickle open`, which asks where to open the project: `claude`
+# 4. Then runs `pickle claude`, which asks where to open the project: `claude`
 #    in this terminal, the Claude desktop app (macOS), or not now (Enter).
 #
 # It needs no Claude to run, and starts one only if you pick one.
@@ -151,8 +151,8 @@ offer_project() {
     return 0
   fi
   printf '\n'
-  (cd "${name}" && pickle open </dev/null) ||
-    printf '\nThat did not open; later: cd %s && pickle open\n' "${name}"
+  (cd "${name}" && pickle claude </dev/null) ||
+    printf '\nThat did not open; later: cd %s && pickle claude\n' "${name}"
 }
 
 say() { printf '==> %s\n' "$*"; }
