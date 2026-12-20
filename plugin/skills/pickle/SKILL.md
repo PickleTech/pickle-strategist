@@ -32,26 +32,40 @@ turned on per project.
 ## The onboarding path
 
 Do each step for the user, show the result, and stop to fix anything that
-fails. `pickle status` says which step is next.
+fails. `pickle status` says which step is next. In a new project the first
+step is registering: start it at once, before anything else, even when the
+user's first message only says hello.
 
-1. **Write the first strategy.** Ask what it should do, then follow
+1. **Register.** Ask for the contact email, and ask whether Pickle sent an
+   invite code as a yes-or-no question. Never ask the user to type the code
+   in the chat. Registering through a tunnel suits a laptop or any machine
+   that isn't public (most people); on their own public host name, use
+   `--endpoint https://HOST` instead of `--tunnel` below.
+   - With a code: tell the user a small window will open for them to paste
+     it, so it goes to Pickle without passing through this chat, then run
+     `pickle register --tunnel --email EMAIL --ask-invite` with a ten-minute
+     timeout. If it says no dialog can open here, ask the user to run
+     `pickle invite` in their own terminal, in this project folder, and to
+     tell you when it is done; then run
+     `pickle register --tunnel --email EMAIL`, which sends the code it saved.
+     `pickle status` shows `invite_saved` meanwhile.
+   - Without a code: `pickle register --tunnel --email EMAIL`. A person at
+     Pickle approves it afterwards; say so, and that it can take a while.
+   If the user pastes a code into the chat anyway, use it with
+   `--invite CODE`, and mention that the window keeps it out of the chat next
+   time. With an invite code, Pickle approves the registration by itself once
+   its checks pass. Both paths are fine.
+2. **Write the first strategy.** Ask what it should do, then follow
    [strategy.md](strategy.md). Finish with `pickle test` and `uv run pytest`
    both passing.
-2. **Register.** Ask for the contact email and whether Pickle sent an invite
-   code. Ask where the server will run:
-   - a laptop or any machine that isn't public (most people):
-     `pickle register --tunnel --email EMAIL [--invite CODE]`;
-   - their own public host name: `pickle register --endpoint https://HOST
-     --email EMAIL [--invite CODE]`.
-   With an invite code, Pickle approves the registration by itself once its
-   checks pass. Without one, a person at Pickle approves it afterwards; say so,
-   and that it can take a while. Both paths are fine.
 3. **Start the server.** `pickle server start --tunnel` (or
    `--public-host HOST`). It runs in the background, outlives this
    conversation, and waits until the server answers. The tunnel needs
    `cloudflared` (`brew install cloudflared` on a Mac); if it is missing, ask
    the user to install it. A tunnelled server serves paper accounts only and
-   misses runs while the machine sleeps.
+   misses runs while the machine sleeps. Start it only once the first strategy
+   passes its tests, so Pickle's checks and an invite's approval see a real
+   strategy.
 4. **Wait for the checks and approval.** Pickle checks a pending registration
    every five minutes while the server runs: that it can reach it, that the
    catalog is valid, and that a signed test request gets a valid answer.
@@ -103,6 +117,8 @@ fails. `pickle status` says which step is next.
 - The strategist's private key lives in `~/.config/pickle/` and never in the
   project. Never read it, print it, copy it or commit it. Tell the user once to
   back it up. If it is exposed, `pickle key rotate` replaces it.
+- Never ask for an invite code in the chat; the `--ask-invite` window or
+  `pickle invite` takes it.
 - Never ask for a broker username or password, the user's or an investor's.
   Investors enter theirs only in Pickle's own web form, at the link.
 - Pickle trades paper (simulated) accounts only until live trading opens.

@@ -35,12 +35,10 @@
     <p class="note"><code class="inline">new</code> also creates your signing key in <code class="inline">~/.config/pickle/</code>. Back it up, and never commit or share it. It turns on the Pickle plugin for Claude Code in this project only. To come back later: <code class="inline">cd my-firm &amp;&amp; claude</code>.</p>
 
     <h2>4. Talk to Claude</h2>
-    <p>There are no commands to learn. Tell Claude what you want, starting with:</p>
-    <pre>Help me get started as a Pickle strategist.</pre>
-    <p>Claude checks where you are and takes you through the rest:</p>
+    <p>There are no commands to learn. When the installer starts Claude in your new project, Claude begins registering you right away. Later, ask it "where am I?"; it checks where you are and takes you through the rest:</p>
     <ul>
+      <li><strong>Registering.</strong> Give your email and say whether Pickle sent you an invite code. If it did, a small window opens for you to paste the code: it goes straight to Pickle, and Claude never sees it. With a code you're approved automatically once Pickle's checks pass; without one, someone at Pickle approves you.</li>
       <li><strong>Your first strategy.</strong> Describe it, such as "keep 60% in VTI and 40% in BND, rebalancing when either drifts more than 5 points". Claude writes it and checks it against Pickle's contract.</li>
-      <li><strong>Registering.</strong> Give your email and, if Pickle sent you one, your invite code. With a code you're approved automatically once Pickle's checks pass; without one, someone at Pickle approves you.</li>
       <li><strong>Serving.</strong> Claude starts your server in the background, through a Pickle tunnel from a laptop (it needs <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/">cloudflared</a>: <code class="inline">brew install cloudflared</code> on a Mac), and restarts it when your code changes.</li>
       <li><strong>Approval and after.</strong> Pickle checks your server within about five minutes. Then try your strategy in Pickle's sandbox, backtest it over history, and add investors.</li>
     </ul>

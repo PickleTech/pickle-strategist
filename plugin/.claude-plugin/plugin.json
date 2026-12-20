@@ -1,7 +1,7 @@
 {
   "name": "pickle",
   "displayName": "Pickle strategist",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "One skill, `pickle`, that guides a strategist from an empty folder to an approved Pickle strategy server by driving the pickle command (pip package pickle-strategy-sdk, set up by the installer at https://pickle-tech.com/get-started/).",
   "author": {
     "name": "Pickle Technologies",
