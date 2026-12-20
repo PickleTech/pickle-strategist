@@ -49,8 +49,8 @@ pickle new my-firm
 | Path | What it is |
 | :- | :- |
 | `pickle.toml` | Your strategist name, public key, and the list of strategies |
-| `strategies/first.py` | Your first strategy, which trades nothing yet |
-| `tests/test_first.py` | Its test, against the contract's example requests |
+| `strategies/` | Your strategies, one module each; empty until you add the first |
+| `tests/test_catalog.py` | A test that your catalog is one Pickle accepts |
 | `CLAUDE.md` | Rules for Claude in this project; it starts your registration on your first message |
 | `.claude/skills/pickle/` | Pickle's skill: how Claude drives the `pickle` command for you |
 
@@ -93,7 +93,8 @@ through the rest:
    privately for Claude's next `pickle register`.
 2. **Your first strategy.** Say what it should do, for example "keep 60% of
    the account in VTI and 40% in BND, rebalancing when either drifts more than
-   5 points, with the drift threshold as a setting". Claude writes it and runs
+   5 points, with the drift threshold as a setting". Claude adds it with a
+   title that says so, such as "60/40 VTI/BND rebalance", writes it and runs
    the checks.
 3. **Serving.** Claude starts your server in the background, through a Pickle
    tunnel if your machine isn't public (it needs
@@ -118,7 +119,8 @@ Every step is a `pickle` command, so nothing needs Claude:
 ```sh
 pickle status                    # where you are, and the next step
 pickle test && uv run pytest     # check every strategy, and run your tests
-pickle add second                # a new strategy
+pickle add "60/40 VTI/BND rebalance"   # a new strategy, by its title
+pickle list                      # your strategies, by title
 pickle register --tunnel --email you@example.com --ask-invite   # or without, if no code
 pickle server start --tunnel     # serve in the background (or --public-host HOST)
 pickle server restart            # after every change to a strategy's code

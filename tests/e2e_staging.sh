@@ -114,7 +114,8 @@ pickle new "$name" || fail "pickle new failed"
 cd "$name"
 echo "project: $work/$name"
 
-say "Test the starter strategy"
+say "Add and test a strategy"
+pickle add "Starter strategy" || fail "pickle add failed"
 pickle test || fail "pickle test failed"
 uv run pytest -q || fail "the project's own tests failed"
 
