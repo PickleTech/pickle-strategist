@@ -71,21 +71,23 @@ Later, come back with `cd my-firm && claude`.
 
 From here you work in plain conversation; there are no commands to learn.
 The plugin's one skill, `pickle`, teaches Claude to drive the `pickle`
-command for you. Start with something like:
+command for you. When `pickle new` starts Claude in your new project, Claude
+begins registering you right away. Later, start with something like
+"where am I?"; Claude runs `pickle status`, which says where you are and what
+comes next, and takes you through the rest:
 
-> Help me get started as a Pickle strategist.
-
-Claude runs `pickle status`, which says where you are and what comes next,
-and takes you through the rest:
-
-1. **Your first strategy.** Say what it should do, for example "keep 60% of
+1. **Registering.** Claude asks for your contact email and whether Pickle
+   sent you an invite code. If it did, a small window opens on your screen
+   for you to paste the code into: it goes straight to Pickle, and Claude
+   never sees it. With an invite code, Pickle approves you by itself once its
+   checks pass; without one, a person at Pickle approves you afterwards.
+   Either way works. Where no window can open (over SSH, for example), run
+   `pickle invite` in your own terminal in the project; it saves the code
+   privately for Claude's next `pickle register`.
+2. **Your first strategy.** Say what it should do, for example "keep 60% of
    the account in VTI and 40% in BND, rebalancing when either drifts more than
    5 points, with the drift threshold as a setting". Claude writes it and runs
    the checks.
-2. **Registering.** Claude asks for your contact email and, if Pickle sent you
-   one, your invite code. With an invite code, Pickle approves you by itself
-   once its checks pass; without one, a person at Pickle approves you
-   afterwards. Either way works.
 3. **Serving.** Claude starts your server in the background, through a Pickle
    tunnel if your machine isn't public (it needs
    [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/),
@@ -110,7 +112,7 @@ Every step is a `pickle` command, so nothing needs Claude:
 pickle status                    # where you are, and the next step
 pickle test && uv run pytest     # check every strategy, and run your tests
 pickle add second                # a new strategy
-pickle register --tunnel --email you@example.com [--invite YOUR-CODE]
+pickle register --tunnel --email you@example.com --ask-invite   # or without, if no code
 pickle server start --tunnel     # serve in the background (or --public-host HOST)
 pickle server restart            # after every change to a strategy's code
 pickle server logs | status | stop
