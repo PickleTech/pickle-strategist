@@ -75,7 +75,6 @@ fail() { printf '\nFAILED at step %d: %s\n' "$step" "$*" >&2; exit 1; }
 json() { python3 -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
 
 say "Prerequisites"
-command -v claude >/dev/null || fail "Claude Code (claude) is not on PATH"
 command -v cloudflared >/dev/null || fail "cloudflared is not on PATH (brew install cloudflared)"
 
 say "Install the strategist tools for staging"
@@ -111,7 +110,7 @@ finish() {
 }
 trap finish EXIT
 cd "$work"
-pickle new "$name" --no-launch || fail "pickle new failed"
+pickle new "$name" || fail "pickle new failed"
 cd "$name"
 echo "project: $work/$name"
 

@@ -7,13 +7,15 @@ broker, and sends back what happened. Your code never touches a broker or an
 investor's credentials.
 
 This guide takes you from nothing to a strategy Pickle can call, with Claude
-Code doing most of the typing. Pickle trades **paper (simulated) accounts
-only** for now.
+doing most of the typing, in the Claude desktop app or in a terminal. Pickle
+trades **paper (simulated) accounts only** for now.
 
 ## 1. Install
 
-You need macOS or Linux (Windows: use WSL) and
-[Claude Code](https://code.claude.com/docs/en/setup). Then:
+You need macOS or Linux (Windows: use WSL), and Claude Code in either form:
+the [Claude desktop app](https://claude.ai/download)'s Code tab, or
+[Claude Code](https://code.claude.com/docs/en/setup) in a terminal. Then, in a
+terminal, in the folder where you want your project:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging
@@ -23,27 +25,23 @@ curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/i
 to; only staging is open now. Change it later with
 `pickle environment staging|prod`.
 
-The installer checks Claude Code is there, installs
-[uv](https://docs.astral.sh/uv/) if needed, installs the `pickle`
-command (the [`pickle-strategy-sdk`](https://pypi.org/project/pickle-strategy-sdk/)
-package, with its own Python 3.13), and adds Pickle's plugin marketplace to
-Claude Code. The **Pickle strategist** plugin itself is turned on per project
-by `new` (next step), so Claude Code sessions outside your strategy projects
-don't load it. Run the installer again any time to upgrade. You can read the script
-first: [install.sh](../install.sh).
+The installer installs [uv](https://docs.astral.sh/uv/) if needed and the
+`pickle` command (the
+[`pickle-strategy-sdk`](https://pypi.org/project/pickle-strategy-sdk/)
+package, with its own Python 3.13). It doesn't need Claude to run, and it
+doesn't start it. You can read the script first: [install.sh](../install.sh).
 
-## 2. Create your project and start Claude
+## 2. Create your project
 
-Run in a terminal, the installer ends by asking for your strategist name: a
-short lowercase name such as `my-firm`. It makes the project in a new folder
-of that name, in the folder you ran it from, and asks whether to start Claude
-Code there. Press Enter at the name to skip it (when you rerun the installer
-to upgrade, say). Without a terminal, as in CI, it asks nothing.
+In a terminal, the installer ends by asking for your strategist name: a short
+lowercase name such as `my-firm`. It makes the project in a new folder of that
+name, in the folder you ran it from. Press Enter to skip it (when you rerun
+the installer to upgrade, say). Without a terminal, as in CI, it asks nothing.
 
 You can also do it yourself at any time:
 
 ```sh
-pickle new my-firm     # asks whether to start Claude Code in my-firm/
+pickle new my-firm
 ```
 
 `new` creates:
@@ -53,28 +51,30 @@ pickle new my-firm     # asks whether to start Claude Code in my-firm/
 | `pickle.toml` | Your strategist name, public key, and the list of strategies |
 | `strategies/first.py` | Your first strategy, which trades nothing yet |
 | `tests/test_first.py` | Its test, against the contract's example requests |
-| `CLAUDE.md` | Rules for Claude in this project, and a pointer to the `pickle` skill |
-| `.claude/settings.json` | Turns on the Pickle plugin for this project only |
+| `CLAUDE.md` | Rules for Claude in this project; it starts your registration on your first message |
+| `.claude/skills/pickle/` | Pickle's skill: how Claude drives the `pickle` command for you |
 
 It also creates your signing key in `~/.config/pickle/my-firm.key`.
 That file is how Pickle knows a request comes from you. **Back it up, and
 never commit or share it.** The project holds only the public half.
 
-When Claude Code is installed, `new` also runs
-`claude plugin install pickle@pickle --scope project` in the project. In a
-clone of your project on another machine, run that command yourself from the
-project folder.
+## 3. Open it in Claude and talk
 
-Later, come back with `cd my-firm && claude`.
+Open the project folder in Claude:
 
-## 3. Talk to Claude
+- **Claude desktop app:** in the Code tab, choose the `my-firm` folder.
+- **Terminal:** `cd my-firm && claude`.
+
+The skill lives in the project, so both find it with nothing else to install.
+To upgrade, run the installer again; Claude refreshes the project's skill the
+next time it checks where you are.
 
 From here you work in plain conversation; there are no commands to learn.
-The plugin's one skill, `pickle`, teaches Claude to drive the `pickle`
-command for you. When `pickle new` starts Claude in your new project, Claude
-begins registering you right away. Later, start with something like
-"where am I?"; Claude runs `pickle status`, which says where you are and what
-comes next, and takes you through the rest:
+The project's skill, `pickle`, teaches Claude to drive the `pickle` command
+for you. Say hello in a new project and Claude begins registering you right
+away. Later, start with something like "where am I?"; Claude runs
+`pickle status`, which says where you are and what comes next, and takes you
+through the rest:
 
 1. **Registering.** Claude asks for your contact email and whether Pickle
    sent you an invite code. If it did, a small window opens on your screen

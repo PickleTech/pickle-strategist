@@ -1,7 +1,8 @@
 # Pickle strategist tools
 
 Everything a strategist installs to write, test, serve and register
-[Pickle](https://pickle-tech.com) strategies with Claude Code.
+[Pickle](https://pickle-tech.com) strategies with Claude, in the desktop app
+or a terminal.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging
@@ -16,32 +17,27 @@ Or start at [pickle-tech.com/get-started](https://pickle-tech.com/get-started/),
 | :- | :- |
 | [`install.sh`](install.sh) | The installer (served from GitHub at `raw.githubusercontent.com/.../main/install.sh`) |
 | [`site/`](site) | The pickle-tech.com website, including `/get-started/` (Cloudflare Pages) |
-| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | The `pickle` Claude Code plugin marketplace |
-| [`plugin/`](plugin) | The `pickle` plugin: one skill, `pickle`, that drives the `pickle` command |
 | [`docs/get-started.md`](docs/get-started.md) | The get-started guide |
 
 The `pickle` command is in the [`pickle-strategy-sdk`](https://pypi.org/project/pickle-strategy-sdk/)
-package.
+package, and so is Pickle's Claude skill: `pickle new` writes it into each
+project's `.claude/skills/pickle/`, and `pickle status` refreshes it after an
+upgrade (ADR 0052 in PickleTech/pickle).
 
 ## Without the installer
 
 ```sh
 uv tool install --python '>=3.13' pickle-strategy-sdk
 pickle environment staging
-claude plugin marketplace add PickleTech/pickle-strategist
 ```
-
-The plugin is installed per project: `pickle new` writes the
-project's `.claude/settings.json` and runs
-`claude plugin install pickle@pickle --scope project` there.
 
 ## Developing
 
 `tests/install_test.sh` runs the installer in a throwaway home directory
-against this checkout's plugin, and checks the plugin is installed for no
-session but a new project's, with its one skill and no MCP server, and that
-without a terminal the installer asks nothing. CI runs it on Linux and macOS, with `shellcheck` and
-`claude plugin validate`.
+without Claude Code, and checks the command works, a new project carries the
+skill and turns on no plugin, and without a terminal the installer asks
+nothing. CI runs it on Linux and macOS, with `shellcheck`. It installs from
+PyPI, so a change that needs a new SDK passes once that SDK is released.
 
 `tests/e2e_staging.sh --email you@example.com --invite CODE` walks the whole
 strategist flow against Pickle staging on your own machine: install, `new`,
@@ -62,9 +58,6 @@ merge to `main` publishes the installer.
 `site`) on `pickle-tech.com`. A merge to `main` publishes it, and each pull
 request gets a preview URL. `site/_redirects` sends the old `/get-pickle` to
 `/get-started/`.
-
-Plugin releases: bump `version` in `plugin/.claude-plugin/plugin.json`, or
-users keep their cached copy.
 
 ## License
 
