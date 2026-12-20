@@ -6,26 +6,23 @@
 # --staging or --prod is required: it chooses which Pickle the tools talk to
 # (`pickle environment`). Production is not open yet.
 #
-# 1. Checks that Claude Code is installed, and stops with a link if not.
-# 2. Installs uv (https://docs.astral.sh/uv/) if it is missing.
-# 3. Installs the pickle command (PyPI: pickle-strategy-sdk) as a uv tool.
-# 4. Adds the Pickle plugin marketplace to Claude Code. The pickle
-#    plugin (one skill that drives the pickle command) is not installed for
-#    every Claude Code session: `pickle new` turns it on in each
-#    project's .claude/settings.json and installs it for that project only.
-#    A plugin an earlier installer put in your user settings is removed.
-# 5. In a terminal, asks for a strategist name and runs `pickle new` with it,
-#    which makes the project in the current folder and offers to start Claude
-#    Code there. Enter skips it, so running the installer again to upgrade
+# 1. Installs uv (https://docs.astral.sh/uv/) if it is missing.
+# 2. Installs the pickle command (PyPI: pickle-strategy-sdk) as a uv tool.
+# 3. In a terminal, asks for a strategist name and runs `pickle new` with it,
+#    which makes the project in the current folder, with Pickle's Claude skill
+#    inside it. Enter skips it, so running the installer again to upgrade
 #    makes nothing; without a terminal (CI) it is skipped.
 #
-# Running it again upgrades everything. It never asks for a password and never
-# writes outside your home directory and the project folder you name.
+# It starts no Claude and needs none to run. It ends by saying how to open the
+# project: in the Claude desktop app's Code tab, or with `claude` in a terminal.
+#
+# Running it again upgrades everything; each project picks up the new skill
+# the next time Claude runs `pickle status` there. It never asks for a
+# password and never writes outside your home directory and the project
+# folder you name.
 #
 # Settings, for testing or pinning (all optional):
 #   PICKLE_SDK_SPEC        what `uv tool install` installs (default: pickle-strategy-sdk)
-#   PICKLE_MARKETPLACE     the plugin marketplace (default: PickleTech/pickle-strategist)
-#   PICKLE_SKIP_PLUGIN=1   install the command only, not the Claude marketplace
 #   PICKLE_SKIP_PROJECT=1  don't offer to create a project
 
 # Everything is inside main, which runs only once the whole script has
@@ -34,9 +31,6 @@ main() {
   set -euo pipefail
 
   local sdk_spec="${PICKLE_SDK_SPEC:-pickle-strategy-sdk}"
-  local marketplace="${PICKLE_MARKETPLACE:-PickleTech/pickle-strategist}"
-  local marketplace_name="pickle"
-  local plugin="pickle@${marketplace_name}"
   local environment=""
 
   while [ "$#" -gt 0 ]; do
@@ -69,22 +63,7 @@ $(usage)"
     *) fail "This installer supports macOS and Linux. On Windows, run it in WSL." ;;
   esac
 
-  # 1. Claude Code.
-  if ! command -v claude >/dev/null 2>&1; then
-    fail "$(
-      cat <<'TEXT'
-Claude Code is not installed (no `claude` command on your PATH).
-Install it first, then run this installer again:
-
-    curl -fsSL https://claude.ai/install.sh | bash
-
-More: https://code.claude.com/docs/en/setup
-TEXT
-    )"
-  fi
-  say "Found Claude Code: $(claude --version 2>/dev/null | head -n 1)"
-
-  # 2. uv.
+  # 1. uv.
   if ! command -v uv >/dev/null 2>&1; then
     say "Installing uv..."
     need curl
@@ -94,7 +73,7 @@ TEXT
   fi
   say "Found uv: $(uv --version)"
 
-  # 3. The pickle command. uv fetches a Python 3.13 if there is none.
+  # 2. The pickle command. uv fetches a Python 3.13 if there is none.
   say "Installing the pickle command (${sdk_spec})..."
   uv tool install --upgrade --python '>=3.13' "${sdk_spec}"
   local tool_bin
@@ -103,27 +82,6 @@ TEXT
   command -v pickle >/dev/null 2>&1 || fail "pickle did not install into ${tool_bin}."
   uv tool update-shell >/dev/null 2>&1 || true
   pickle environment "${environment}"
-
-  # 4. The Claude plugin.
-  if [ "${PICKLE_SKIP_PLUGIN:-0}" = "1" ]; then
-    say "Skipping the Claude plugin (PICKLE_SKIP_PLUGIN=1)."
-  else
-    say "Adding the Pickle plugin marketplace to Claude Code..."
-    # The marketplace is public: HTTPS works without a GitHub SSH key.
-    export CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1
-    if claude plugin marketplace list 2>/dev/null | grep -qE "(^|[^[:alnum:]_-])${marketplace_name}([^[:alnum:]_-]|$)"; then
-      claude plugin marketplace update "${marketplace_name}"
-    else
-      claude plugin marketplace add "${marketplace}"
-    fi
-    # Earlier installers put the plugin in the user's settings, which loaded
-    # its MCP server in every Claude Code session. It belongs to projects now.
-    if claude plugin list 2>/dev/null | grep -q "${plugin}" &&
-      claude plugin uninstall "${plugin}" --scope user >/dev/null 2>&1; then
-      say "Removed the Pickle plugin from your user settings: each project turns it on now."
-      say "In a project made before this, run: claude plugin install ${plugin} --scope project"
-    fi
-  fi
 
   local tunnel_hint=""
   if ! command -v cloudflared >/dev/null 2>&1; then
@@ -138,6 +96,10 @@ Pickle's strategist tools are installed.
 
   $(pickle --version 2>/dev/null || true)
 
+You work with Pickle through Claude Code: the Claude desktop app's Code tab
+(https://claude.ai/download) or the claude command in a terminal
+(https://code.claude.com/docs/en/setup).
+
 The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md${tunnel_hint}
 TEXT
   case ":${PATH_BEFORE_INSTALL}:" in
@@ -145,17 +107,12 @@ TEXT
     *) printf '\nOpen a new terminal (or add %s to your PATH) to use pickle.\n' "${tool_bin}" ;;
   esac
 
-  # 5. A project. The script itself is piped into bash, so the questions read
+  # 3. A project. The script itself is piped into bash, so the questions read
   # the terminal directly; with none, as in CI, there is nothing to ask.
   if [ "${PICKLE_SKIP_PROJECT:-0}" != "1" ] && { : </dev/tty; } 2>/dev/null; then
     offer_project
   else
-    cat <<'TEXT'
-
-Start a project, then talk to Claude in it:
-
-    pickle new my-firm
-TEXT
+    printf '\nStart a project with: pickle new my-firm\n'
   fi
 }
 
@@ -168,15 +125,7 @@ offer_project() {
     printf '\nSkipped. Later: pickle new my-firm\n'
     return 0
   fi
-  if pickle new "${name}" </dev/tty; then
-    return 0
-  fi
-  if [ -f "${name}/pickle.toml" ]; then
-    printf '\nYour project %s is ready, but Claude Code did not start. Start it with: cd %s && claude\n' \
-      "${PWD}/${name}" "${PWD}/${name}"
-  else
-    printf '\nThat did not work; try again with: pickle new NAME\n'
-  fi
+  pickle new "${name}" </dev/null || printf '\nThat did not work; try again with: pickle new NAME\n'
 }
 
 say() { printf '==> %s\n' "$*"; }

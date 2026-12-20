@@ -23,13 +23,13 @@
 
     <h2>How it works</h2>
     <ol class="steps">
-      <li><strong>A strategist writes a strategy.</strong> It's a small Python function: given an account's cash and positions, it returns the trades to make. Claude Code and Pickle's plugin help write and test it.</li>
+      <li><strong>A strategist writes a strategy.</strong> It's a small Python function: given an account's cash and positions, it returns the trades to make. Claude, with Pickle's skill, helps write and test it.</li>
       <li><strong>An investor connects their own brokerage account</strong> and chooses a strategy and its settings. Their login goes only to Pickle, never to the strategist.</li>
       <li><strong>Pickle runs it.</strong> On schedule, Pickle sends the strategy a snapshot of the account, checks the trades it returns against the investor's rules, places them with the broker, and records every order and fill.</li>
     </ol>
 
     <div class="cards">
-      <div class="card"><h3>Write it with Claude</h3><p>A Claude Code plugin knows Pickle's contract and tests your strategy as you go.</p></div>
+      <div class="card"><h3>Write it with Claude</h3><p>Pickle's Claude skill knows Pickle's contract and tests your strategy as you go, in the Claude desktop app or the terminal.</p></div>
       <div class="card"><h3>Serve it from anywhere</h3><p>Your own server, or a Pickle tunnel from your laptop. Only calls Pickle signs are answered.</p></div>
       <div class="card"><h3>Credentials stay with Pickle</h3><p>Investors connect their brokerage logins to Pickle. Strategies never see them.</p></div>
     </div>

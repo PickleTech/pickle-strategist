@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Get started as a Pickle strategist</title>
-  <meta name="description" content="Install Pickle's strategist tools and build your first strategy with Claude Code.">
+  <meta name="description" content="Install Pickle's strategist tools and build your first strategy with Claude.">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -18,28 +18,22 @@
   </header>
   <main>
     <h1>Get started</h1>
-    <p class="lede">Write a strategy, test it against Pickle's contract, and serve it to Pickle. Claude Code does most of the typing.</p>
+    <p class="lede">Three steps, then Claude takes you the rest of the way.</p>
 
-    <h2>1. Install Claude Code</h2>
-    <p>You need macOS or Linux (on Windows, use WSL) and <a href="https://code.claude.com/docs/en/setup">Claude Code</a>. If you don't have it yet:</p>
-    <div class="command"><code>curl -fsSL https://claude.ai/install.sh | bash</code><button type="button" aria-label="Copy the Claude Code install command">Copy</button></div>
+    <h2>1. Get Claude</h2>
+    <p>The <a href="https://claude.ai/download">Claude desktop app</a> (its Code tab) or <a href="https://code.claude.com/docs/en/setup">Claude Code</a> in a terminal. macOS or Linux.</p>
 
-    <h2>2. Install Pickle and create your project</h2>
-    <p>Paste this into a terminal, in the folder where you want your project:</p>
+    <h2>2. Install Pickle</h2>
+    <p>In a terminal, in the folder where you want your project:</p>
     <div class="command"><code>curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging</code><button type="button" aria-label="Copy the Pickle install command">Copy</button></div>
-    <p>It installs the <code class="inline">pickle</code> command, then asks for a short lowercase name for you as a strategist, such as <code class="inline">my-firm</code>. It makes your project in a folder of that name and starts Claude Code there.</p>
-    <p class="note">It also installs <a href="https://docs.astral.sh/uv/">uv</a> if you need it and Pickle's plugin for Claude Code, turned on in this project only. <code class="inline">--staging</code> points your tools at Pickle staging, which trades paper (simulated) accounts; production isn't open yet. Your signing key goes in <code class="inline">~/.config/pickle/</code>: back it up, and never commit or share it. To come back later: <code class="inline">cd my-firm &amp;&amp; claude</code>. Run the command again any time to upgrade, pressing Enter at the name. <a href="https://github.com/PickleTech/pickle-strategist/blob/main/install.sh">Read the script</a> first if you like.</p>
+    <p>It asks for your strategist name, such as <code class="inline">my-firm</code>, and makes your project in a folder of that name.</p>
 
-    <h2>3. Talk to Claude</h2>
-    <p>There are no commands to learn. When the installer starts Claude in your new project, Claude begins registering you right away. Later, ask it "where am I?"; it checks where you are and takes you through the rest:</p>
-    <ul>
-      <li><strong>Registering.</strong> Give your email and say whether Pickle sent you an invite code. If it did, a small window opens for you to paste the code: it goes straight to Pickle, and Claude never sees it. With a code you're approved automatically once Pickle's checks pass; without one, someone at Pickle approves you.</li>
-      <li><strong>Your first strategy.</strong> Describe it, such as "keep 60% in VTI and 40% in BND, rebalancing when either drifts more than 5 points". Claude writes it and checks it against Pickle's contract.</li>
-      <li><strong>Serving.</strong> Claude starts your server in the background, through a Pickle tunnel from a laptop (it needs <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/">cloudflared</a>: <code class="inline">brew install cloudflared</code> on a Mac), and restarts it when your code changes.</li>
-      <li><strong>Approval and after.</strong> Pickle checks your server within about five minutes. Then try your strategy in Pickle's sandbox, backtest it over history, and add investors.</li>
-    </ul>
+    <h2>3. Open your project in Claude</h2>
+    <p>In the desktop app's Code tab, choose your new folder. Or in a terminal:</p>
+    <div class="command"><code>cd my-firm &amp;&amp; claude</code><button type="button" aria-label="Copy the command that starts Claude in your project">Copy</button></div>
+    <p>Say hello. Claude registers you with Pickle, helps write your first strategy and serves it.</p>
 
-    <p class="note">Prefer the terminal? Every step is also a plain <code class="inline">pickle</code> command; the full guide lists them.</p>
+    <p class="note">Pickle trades paper (simulated) accounts only for now.</p>
     <p><a class="button" href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md">Read the full guide</a></p>
   </main>
   <footer>© Pickle Technologies · <a href="https://github.com/PickleTech/pickle-strategist/issues">Report a problem</a></footer>
