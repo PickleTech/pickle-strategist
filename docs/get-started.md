@@ -81,8 +81,8 @@ Open the project folder in Claude:
 - **Terminal:** run the `cd my-firm && claude '…'` line that `pickle new`
   prints (or `pickle open terminal` in the project); it sends the first message for you.
 
-The first message is "Set me up as a Pickle strategist: register me, help me
-create my first strategy, and start my server." Type it yourself if you open
+The first message is "Set me up as a Pickle strategist: register me, start
+my server, and help me create my first strategy." Type it yourself if you open
 the folder another way.
 
 The skill lives in the project, so both find it with nothing else to install.
@@ -103,22 +103,25 @@ through the rest:
    Either way works. Where no window can open (over SSH, for example), run
    `pickle invite` in your own terminal in the project; it saves the code
    privately for Claude's next `pickle register`.
-2. **Your first strategy.** Say what it should do, for example "keep 60% of
-   the account in VTI and 40% in BND, rebalancing when either drifts more than
-   5 points, with the drift threshold as a setting". Claude adds it with a
-   title that says so, such as "60/40 VTI/BND rebalance", writes it and runs
-   the checks.
-3. **Serving.** Claude starts your server in the background, through a Pickle
-   tunnel if your machine isn't public (it needs
+2. **Serving.** Right after registering, before you have any strategy,
+   Claude starts your server in the background, through a Pickle tunnel if
+   your machine isn't public (it needs
    [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/),
-   `brew install cloudflared` on a Mac), and restarts it after every change to
-   your code. The server keeps running after you close Claude. A tunnelled
-   server serves paper accounts only, and misses runs while your machine
-   sleeps.
-4. **Approval.** While the server runs, Pickle checks it within about five
-   minutes: that it can reach it, that your catalog is valid, and that a
-   signed test request gets a valid answer. Then Claude offers a first
-   backtest of your strategy. Ask Claude "where am I?" at any time.
+   `brew install cloudflared` on a Mac). The server keeps running after you
+   close Claude. A tunnelled server serves paper accounts only, and misses
+   runs while your machine sleeps.
+3. **Approval.** As the server starts, Pickle checks it within seconds: that
+   it can reach it and that your server answers its signed requests. With an
+   invite code you are approved then and there; without one, a person at
+   Pickle approves you, and you can carry on meanwhile.
+4. **Your first strategy.** Now the fun part: talk ideas through with
+   Claude. Say what it should do, for example "keep 60% of the account in VTI
+   and 40% in BND, rebalancing when either drifts more than 5 points, with the
+   drift threshold as a setting". Claude adds it with a title that says so,
+   such as "60/40 VTI/BND rebalance", writes it, runs the checks and restarts
+   the server so Pickle picks it up (it restarts it after every change to
+   your code). Then Claude offers a first backtest. Ask Claude "where am I?"
+   at any time.
 5. **After approval.** Ask Claude to try a strategy in Pickle's sandbox, to
    backtest it over history, or to add an investor. An investor gets a
    one-time link where they enter their own IBKR paper login. You never handle
