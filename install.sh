@@ -7,7 +7,9 @@
 # (`pickle environment`). Production is not open yet.
 #
 # 1. Installs uv (https://docs.astral.sh/uv/) if it is missing.
-# 2. Installs the pickle command (PyPI: pickle-strategy-sdk) as a uv tool.
+# 2. Installs the pickle command (PyPI: pickle-strategy-sdk) as a uv tool,
+#    then checks for cloudflared and git, offers `brew install cloudflared` on
+#    a Mac with Homebrew, and says how to install whatever is still missing.
 # 3. In a terminal, asks for a strategist name and runs `pickle new` with it,
 #    which makes the project in the current folder, with Pickle's Claude skill
 #    inside it. Enter skips it, so running the installer again to upgrade
@@ -84,13 +86,6 @@ $(usage)"
   uv tool update-shell >/dev/null 2>&1 || true
   pickle environment "${environment}"
 
-  local tunnel_hint=""
-  if ! command -v cloudflared >/dev/null 2>&1; then
-    tunnel_hint="
-To serve from a laptop through a Pickle tunnel, also install cloudflared
-(macOS: brew install cloudflared; Linux: https://pkg.cloudflare.com)."
-  fi
-
   cat <<TEXT
 
 Pickle's strategist tools are installed.
@@ -101,8 +96,9 @@ You work with Pickle through Claude Code: the Claude desktop app's Code tab
 (https://claude.ai/download) or the claude command in a terminal
 (https://code.claude.com/docs/en/setup).
 
-The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md${tunnel_hint}
+The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md
 TEXT
+  check_tools
   case ":${PATH_BEFORE_INSTALL}:" in
     *":${tool_bin}:"*) ;;
     *) printf '\nOpen a new terminal (or add %s to your PATH) to use pickle.\n' "${tool_bin}" ;;
@@ -114,6 +110,30 @@ TEXT
     offer_project
   else
     printf '\nStart a project with: pickle new my-firm\n'
+  fi
+}
+
+# The other programs a project needs (pickle status checks the same ones).
+check_tools() {
+  if ! command -v cloudflared >/dev/null 2>&1; then
+    if [ "$(uname -s)" = "Darwin" ] && command -v brew >/dev/null 2>&1 && { : </dev/tty; } 2>/dev/null; then
+      local answer
+      printf '\nYour server reaches Pickle through cloudflared, which is not installed.\n'
+      printf 'Install it now with Homebrew (brew install cloudflared)? [Y/n] '
+      IFS= read -r answer </dev/tty || answer="n"
+      case "${answer}" in
+        "" | [Yy]*) brew install cloudflared </dev/null || true ;;
+      esac
+    fi
+  fi
+  local -a missing=()
+  command -v cloudflared >/dev/null 2>&1 ||
+    missing+=("cloudflared, for the tunnel to your server: macOS: brew install cloudflared; Linux: https://pkg.cloudflare.com")
+  command -v git >/dev/null 2>&1 ||
+    missing+=("git, for your project's history: macOS: xcode-select --install; Linux: sudo apt install git")
+  if [ "${#missing[@]}" -gt 0 ]; then
+    printf '\nInstall these before you register with Pickle:\n'
+    printf '  - %s\n' "${missing[@]}"
   fi
 }
 
