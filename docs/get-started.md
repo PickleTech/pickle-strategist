@@ -62,7 +62,11 @@ never commit or share it.** The project holds only the public half.
 
 Open the project folder in Claude:
 
-- **Claude desktop app:** in the Code tab, choose the `my-firm` folder.
+- **Claude desktop app:** run the `open 'claude://code/new?folder=…'` line
+  that `pickle new` prints and confirm the folder in the app. Or in the Code
+  tab, choose **Local** in the environment selector under the message box,
+  then the folder button beside it, **Open folder…**, and pick `my-firm`
+  ([the app's own steps](https://code.claude.com/docs/en/desktop-quickstart)).
 - **Terminal:** `cd my-firm && claude`.
 
 The skill lives in the project, so both find it with nothing else to install.

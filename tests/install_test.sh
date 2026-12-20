@@ -45,7 +45,7 @@ expect "staging https://api-staging.pickle-tech.com" "${sandbox}/env"
 
 cd "${sandbox}"
 pickle new ci-firm >"${sandbox}/new"
-expect "Code tab, choose the folder" "${sandbox}/new"
+expect "claude://code/new?folder=" "${sandbox}/new"
 expect "&& claude" "${sandbox}/new"
 cd ci-firm
 pickle test
