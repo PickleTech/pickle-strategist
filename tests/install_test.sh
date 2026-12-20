@@ -40,14 +40,13 @@ PICKLE_SKIP_PROJECT=1 run_installer "${1:-}"
 
 export PATH="${HOME}/.local/bin:${PATH}"
 pickle --version
-pickle open --help >/dev/null || { echo 'the installer runs "pickle open"; this SDK has none' >&2; exit 1; }
+grep -qF "[{terminal,desktop}]" <<<"$(pickle claude --help 2>/dev/null)" || { echo 'the installer runs a bare "pickle claude", which asks where; this SDK needs 0.21.3 or later' >&2; exit 1; }
 pickle environment >"${sandbox}/env"
 expect "staging https://api-staging.pickle-tech.com" "${sandbox}/env"
 
 cd "${sandbox}"
 pickle new ci-firm >"${sandbox}/new"
-expect "claude://code/new?folder=" "${sandbox}/new"
-expect "&& claude" "${sandbox}/new"
+expect "&& pickle claude" "${sandbox}/new"
 cd ci-firm
 pickle test
 

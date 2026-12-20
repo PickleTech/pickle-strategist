@@ -18,7 +18,7 @@
   </header>
   <main>
     <h1>Get started</h1>
-    <p class="lede">Three steps, then Claude takes you the rest of the way.</p>
+    <p class="lede">Two steps, then Claude takes you the rest of the way.</p>
 
     <h2>1. Get Claude</h2>
     <p>The <a href="https://claude.ai/download">Claude desktop app</a> (its Code tab) or <a href="https://code.claude.com/docs/en/setup">Claude Code</a> in a terminal. macOS or Linux.</p>
@@ -26,15 +26,10 @@
     <h2>2. Install Pickle</h2>
     <p>In a terminal, in the folder where you want your project:</p>
     <div class="command"><code>curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging</code><button type="button" aria-label="Copy the Pickle install command">Copy</button></div>
-    <p>It asks for your strategist name, such as <code class="inline">my-firm</code>, and makes your project in a folder of that name. Last, it asks where to open the project: in the Claude desktop app (macOS), with Claude in this terminal, or not now.</p>
+    <p>It asks for your strategist name, such as <code class="inline">my-firm</code>, and makes your project in a folder of that name. Last, it asks where to open the project: in this terminal, or in the Claude desktop app on a Mac. To open it later instead:</p>
+    <div class="command"><code>cd my-firm &amp;&amp; pickle claude</code><button type="button" aria-label="Copy the command that opens your project in Claude">Copy</button></div>
 
-    <h2>3. Talk to Claude</h2>
-    <p><strong>Desktop app:</strong> confirm the folder, then press Enter to send the message it fills in.</p>
-    <p><strong>Terminal:</strong> Claude starts right away; answer its questions.</p>
-    <p><strong>Not now:</strong> when you're ready, run one of these:</p>
-    <div class="command"><code>cd my-firm &amp;&amp; pickle open desktop</code><button type="button" aria-label="Copy the command that opens your project in the Claude desktop app">Copy</button></div>
-    <div class="command"><code>cd my-firm &amp;&amp; pickle open terminal</code><button type="button" aria-label="Copy the command that starts Claude in your project in this terminal">Copy</button></div>
-    <p>Claude registers you, starts your server, and helps you write your first strategy.</p>
+    <p>Then talk to Claude; in the desktop app, confirm the folder and press Enter first. Claude registers you, starts your server, and helps you write your first strategy.</p>
 
     <p class="note">Pickle trades paper (simulated) accounts only for now.</p>
     <p><a class="button" href="https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md">Read the full guide</a></p>
