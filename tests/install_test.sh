@@ -40,6 +40,7 @@ PICKLE_SKIP_PROJECT=1 run_installer "${1:-}"
 
 export PATH="${HOME}/.local/bin:${PATH}"
 pickle --version
+pickle open --help >/dev/null || { echo 'the installer runs "pickle open"; this SDK has none' >&2; exit 1; }
 pickle environment >"${sandbox}/env"
 expect "staging https://api-staging.pickle-tech.com" "${sandbox}/env"
 

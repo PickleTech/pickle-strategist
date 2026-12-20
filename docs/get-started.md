@@ -38,6 +38,13 @@ lowercase name such as `my-firm`. It makes the project in a new folder of that
 name, in the folder you ran it from. Press Enter to skip it (when you rerun
 the installer to upgrade, say). Without a terminal, as in CI, it asks nothing.
 
+Then it asks where to open the new project: in the Claude desktop app (macOS),
+with `claude` in this terminal, or not now (Enter). It runs `pickle open
+desktop` or `pickle open terminal` in the project for you; you can run those
+yourself later from the project folder. If you pick one, the next step is
+already done: confirm the folder and press Enter in the desktop app, or just
+talk in the terminal.
+
 You can also do it yourself at any time:
 
 ```sh
@@ -63,7 +70,7 @@ never commit or share it.** The project holds only the public half.
 Open the project folder in Claude:
 
 - **Claude desktop app:** run the `open 'claude://code/new?folder=…'` line
-  that `pickle new` prints, confirm the folder in the app, and press Enter to
+  that `pickle new` prints (or `pickle open desktop` in the project), confirm the folder in the app, and press Enter to
   send the first message it fills in. Or in the Code
   tab, choose **Local** in the environment selector under the message box,
   then the folder button beside it, **Open folder…**, and pick `my-firm`
@@ -72,7 +79,7 @@ Open the project folder in Claude:
   one folder, and if a session does open in a worktree, `pickle` and Claude
   still use the main project folder.
 - **Terminal:** run the `cd my-firm && claude '…'` line that `pickle new`
-  prints; it sends the first message for you.
+  prints (or `pickle open terminal` in the project); it sends the first message for you.
 
 The first message is "Set me up as a Pickle strategist: register me, help me
 create my first strategy, and start my server." Type it yourself if you open

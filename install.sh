@@ -7,14 +7,17 @@
 # (`pickle environment`). Production is not open yet.
 #
 # 1. Installs uv (https://docs.astral.sh/uv/) if it is missing.
-# 2. Installs the pickle command (PyPI: pickle-strategy-sdk) as a uv tool.
+# 2. Installs the pickle command (PyPI: pickle-strategy-sdk) as a uv tool,
+#    then checks for cloudflared and git, offers `brew install cloudflared` on
+#    a Mac with Homebrew, and says how to install whatever is still missing.
 # 3. In a terminal, asks for a strategist name and runs `pickle new` with it,
 #    which makes the project in the current folder, with Pickle's Claude skill
 #    inside it. Enter skips it, so running the installer again to upgrade
 #    makes nothing; without a terminal (CI) it is skipped.
+# 4. Then asks where to open the project: the Claude desktop app (macOS),
+#    `claude` in this terminal, or not now (Enter), and runs `pickle open`.
 #
-# It starts no Claude and needs none to run. It ends by saying how to open the
-# project: in the Claude desktop app's Code tab, or with `claude` in a terminal.
+# It needs no Claude to run, and starts one only if you pick one.
 #
 # Running it again upgrades everything; each project picks up the new skill
 # the next time Claude runs `pickle status` there. It never asks for a
@@ -83,13 +86,6 @@ $(usage)"
   uv tool update-shell >/dev/null 2>&1 || true
   pickle environment "${environment}"
 
-  local tunnel_hint=""
-  if ! command -v cloudflared >/dev/null 2>&1; then
-    tunnel_hint="
-To serve from a laptop through a Pickle tunnel, also install cloudflared
-(macOS: brew install cloudflared; Linux: https://pkg.cloudflare.com)."
-  fi
-
   cat <<TEXT
 
 Pickle's strategist tools are installed.
@@ -100,8 +96,9 @@ You work with Pickle through Claude Code: the Claude desktop app's Code tab
 (https://claude.ai/download) or the claude command in a terminal
 (https://code.claude.com/docs/en/setup).
 
-The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md${tunnel_hint}
+The guide: https://github.com/PickleTech/pickle-strategist/blob/main/docs/get-started.md
 TEXT
+  check_tools
   case ":${PATH_BEFORE_INSTALL}:" in
     *":${tool_bin}:"*) ;;
     *) printf '\nOpen a new terminal (or add %s to your PATH) to use pickle.\n' "${tool_bin}" ;;
@@ -116,6 +113,30 @@ TEXT
   fi
 }
 
+# The other programs a project needs (pickle status checks the same ones).
+check_tools() {
+  if ! command -v cloudflared >/dev/null 2>&1; then
+    if [ "$(uname -s)" = "Darwin" ] && command -v brew >/dev/null 2>&1 && { : </dev/tty; } 2>/dev/null; then
+      local answer
+      printf '\nYour server reaches Pickle through cloudflared, which is not installed.\n'
+      printf 'Install it now with Homebrew (brew install cloudflared)? [Y/n] '
+      IFS= read -r answer </dev/tty || answer="n"
+      case "${answer}" in
+        "" | [Yy]*) brew install cloudflared </dev/null || true ;;
+      esac
+    fi
+  fi
+  local -a missing=()
+  command -v cloudflared >/dev/null 2>&1 ||
+    missing+=("cloudflared, for the tunnel to your server: macOS: brew install cloudflared; Linux: https://pkg.cloudflare.com")
+  command -v git >/dev/null 2>&1 ||
+    missing+=("git, for your project's history: macOS: xcode-select --install; Linux: sudo apt install git")
+  if [ "${#missing[@]}" -gt 0 ]; then
+    printf '\nInstall these before you register with Pickle:\n'
+    printf '  - %s\n' "${missing[@]}"
+  fi
+}
+
 offer_project() {
   local name
   printf '\nStart a strategist project in %s?\n' "${PWD}"
@@ -125,7 +146,46 @@ offer_project() {
     printf '\nSkipped. Later: pickle new my-firm\n'
     return 0
   fi
-  pickle new "${name}" </dev/null || printf '\nThat did not work; try again with: pickle new NAME\n'
+  if ! pickle new "${name}" </dev/null; then
+    printf '\nThat did not work; try again with: pickle new NAME\n'
+    return 0
+  fi
+  offer_claude "${name}"
+}
+
+offer_claude() {
+  local project="$1" choice place="" number=1
+  local -a places=()
+  if [ "$(uname -s)" = "Darwin" ]; then
+    places+=(desktop)
+  fi
+  places+=(terminal)
+
+  printf '\nOpen %s in Claude now? Claude starts by registering you.\n' "${project}"
+  for place in "${places[@]}"; do
+    case "${place}" in
+      desktop) printf '  %d) In the Claude desktop app\n' "${number}" ;;
+      terminal) printf '  %d) With claude, here in this terminal\n' "${number}" ;;
+    esac
+    number=$((number + 1))
+  done
+  printf '  %d) Not now; open it later with the commands above\n' "${number}"
+  printf 'Choose a number, or press Enter for not now: '
+  IFS= read -r choice </dev/tty || choice=""
+
+  place=""
+  case "${choice}" in
+    '' | *[!0-9]*) ;;
+    *) if [ "${choice}" -ge 1 ] && [ "${choice}" -le "${#places[@]}" ]; then
+      place="${places[choice - 1]}"
+    fi ;;
+  esac
+  if [ -z "${place}" ]; then
+    printf '\nNot now. The commands above open it when you are ready.\n'
+    return 0
+  fi
+  (cd "${project}" && pickle open "${place}" </dev/null) ||
+    printf '\nThat did not open; use one of the commands above.\n'
 }
 
 say() { printf '==> %s\n' "$*"; }
