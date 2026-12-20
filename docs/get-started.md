@@ -38,12 +38,10 @@ lowercase name such as `my-firm`. It makes the project in a new folder of that
 name, in the folder you ran it from. Press Enter to skip it (when you rerun
 the installer to upgrade, say). Without a terminal, as in CI, it asks nothing.
 
-Then it asks where to open the new project: in the Claude desktop app (macOS),
-with `claude` in this terminal, or not now (Enter). It runs `pickle open
-desktop` or `pickle open terminal` in the project for you; you can run those
-yourself later from the project folder. If you pick one, the next step is
-already done: confirm the folder and press Enter in the desktop app, or just
-talk in the terminal.
+Last, it runs `pickle open` in the project, which asks where to open it:
+with `claude` in this terminal, in the Claude desktop app (macOS), or not now
+(Enter). If you pick one, the next step is already done: just talk in the
+terminal, or confirm the folder and press Enter in the desktop app.
 
 You can also do it yourself at any time:
 
@@ -67,19 +65,25 @@ never commit or share it.** The project holds only the public half.
 
 ## 3. Open it in Claude and talk
 
-Open the project folder in Claude:
+If you said not now, open the project in Claude whenever you're ready:
 
-- **Claude desktop app:** run the `open 'claude://code/new?folder=…'` line
-  that `pickle new` prints (or `pickle open desktop` in the project), confirm the folder in the app, and press Enter to
-  send the first message it fills in. Or in the Code
+```sh
+cd my-firm && pickle open
+```
+
+It asks the same question. `pickle open terminal` and `pickle open desktop`
+skip it.
+
+- **Claude desktop app:** confirm the folder in the app, and press Enter to
+  send the first message it fills in. To open it by hand instead, in the Code
   tab, choose **Local** in the environment selector under the message box,
   then the folder button beside it, **Open folder…**, and pick `my-firm`
   ([the app's own steps](https://code.claude.com/docs/en/desktop-quickstart)).
   Leave the session's worktree option off: a strategist project works in
   one folder, and if a session does open in a worktree, `pickle` and Claude
   still use the main project folder.
-- **Terminal:** run the `cd my-firm && claude '…'` line that `pickle new`
-  prints (or `pickle open terminal` in the project); it sends the first message for you.
+- **Terminal:** `claude` starts in the project and sends the first message
+  for you.
 
 The first message is "Set me up as a Pickle strategist: register me, start
 my server, and help me create my first strategy." Type it yourself if you open

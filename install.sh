@@ -14,8 +14,8 @@
 #    which makes the project in the current folder, with Pickle's Claude skill
 #    inside it. Enter skips it, so running the installer again to upgrade
 #    makes nothing; without a terminal (CI) it is skipped.
-# 4. Then asks where to open the project: the Claude desktop app (macOS),
-#    `claude` in this terminal, or not now (Enter), and runs `pickle open`.
+# 4. Then runs `pickle open`, which asks where to open the project: `claude`
+#    in this terminal, the Claude desktop app (macOS), or not now (Enter).
 #
 # It needs no Claude to run, and starts one only if you pick one.
 #
@@ -150,42 +150,9 @@ offer_project() {
     printf '\nThat did not work; try again with: pickle new NAME\n'
     return 0
   fi
-  offer_claude "${name}"
-}
-
-offer_claude() {
-  local project="$1" choice place="" number=1
-  local -a places=()
-  if [ "$(uname -s)" = "Darwin" ]; then
-    places+=(desktop)
-  fi
-  places+=(terminal)
-
-  printf '\nOpen %s in Claude now? Claude starts by registering you.\n' "${project}"
-  for place in "${places[@]}"; do
-    case "${place}" in
-      desktop) printf '  %d) In the Claude desktop app\n' "${number}" ;;
-      terminal) printf '  %d) With claude, here in this terminal\n' "${number}" ;;
-    esac
-    number=$((number + 1))
-  done
-  printf '  %d) Not now; open it later with the commands above\n' "${number}"
-  printf 'Choose a number, or press Enter for not now: '
-  IFS= read -r choice </dev/tty || choice=""
-
-  place=""
-  case "${choice}" in
-    '' | *[!0-9]*) ;;
-    *) if [ "${choice}" -ge 1 ] && [ "${choice}" -le "${#places[@]}" ]; then
-      place="${places[choice - 1]}"
-    fi ;;
-  esac
-  if [ -z "${place}" ]; then
-    printf '\nNot now. The commands above open it when you are ready.\n'
-    return 0
-  fi
-  (cd "${project}" && pickle open "${place}" </dev/null) ||
-    printf '\nThat did not open; use one of the commands above.\n'
+  printf '\n'
+  (cd "${name}" && pickle open </dev/null) ||
+    printf '\nThat did not open; later: cd %s && pickle open\n' "${name}"
 }
 
 say() { printf '==> %s\n' "$*"; }
