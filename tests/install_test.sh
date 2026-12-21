@@ -62,7 +62,7 @@ expect "pickle status --json" CLAUDE.md
 pickle status
 
 echo "--- the environment is required, and prod is not open"
-for args in "" "--prod" "--bogus" "--staging --invite" "--staging --invite 12;3"; do
+for args in "" "--prod" "--staging --invite" "--staging --invite 12;3" "--bogus"; do
   # shellcheck disable=SC2086 # word splitting is the point: "" passes nothing
   if bash "${repo}/install.sh" ${args} >"${sandbox}/out" 2>&1; then
     echo "the installer should have refused: '${args}'" >&2
