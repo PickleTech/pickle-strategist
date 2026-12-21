@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run install.sh in a throwaway HOME, then check the command works without
-# Claude Code, a new project carries Pickle's skill, and nothing asks for a
-# project without a terminal.
+# Claude Code, a new project carries Pickle's skill, nothing asks for a
+# project without a terminal, and run inside a project it upgrades that one.
 #
 #   tests/install_test.sh [SDK_SPEC]
 #
@@ -34,6 +34,7 @@ expect() {
 run_installer "${1:-}" </dev/null >"${sandbox}/out"
 cat "${sandbox}/out"
 expect "pickle new my-firm" "${sandbox}/out"
+expect "run in its folder: pickle upgrade" "${sandbox}/out"
 expect "Claude desktop app" "${sandbox}/out"
 echo "--- second run upgrades in place"
 PICKLE_SKIP_PROJECT=1 run_installer "${1:-}"
@@ -60,6 +61,16 @@ test -f .claude/skills/pickle/strategy.md || { echo "no strategy.md in the proje
 test ! -e .claude/settings.json || { echo "the project should turn on no plugin" >&2; exit 1; }
 expect "pickle status --json" CLAUDE.md
 pickle status
+
+echo "--- run inside a project, the installer upgrades it and makes no new one"
+grep -qF -- "--project" <<<"$(pickle upgrade --help 2>/dev/null)" || { echo 'the installer runs "pickle upgrade --project"; this SDK needs 0.22.8 or later' >&2; exit 1; }
+run_installer "${1:-}" </dev/null >"${sandbox}/out"
+expect "This folder is a Pickle project" "${sandbox}/out"
+expect "the command's version" "${sandbox}/out"
+if grep -qF "Start a project with" "${sandbox}/out"; then
+  echo "inside a project the installer should offer no new one" >&2
+  exit 1
+fi
 
 echo "--- the environment is required, and prod is not open"
 for args in "" "--prod" "--staging --invite" "--staging --invite 12;3" "--bogus"; do
