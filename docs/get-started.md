@@ -14,17 +14,22 @@ trades **paper (simulated) accounts only** for now.
 
 You need macOS or Linux (Windows: use WSL), and Claude Code in either form:
 the [Claude desktop app](https://claude.ai/download)'s Code tab, or
-[Claude Code](https://code.claude.com/docs/en/setup) in a terminal. Then, in a
-terminal, in the folder where you want your project:
+[Claude Code](https://code.claude.com/docs/en/setup) in a terminal.
+
+[Sign up](https://pickle-tech.com/signup) with your email address. Pickle
+emails you a link (or, if Pickle invited you, you have one already). Its page
+shows one command; run it in a terminal, in the folder where you want your
+project:
 
 ```sh
-curl -fsSL https://pickle-tech.com/install.sh | bash -s -- --staging
+curl -fsSL https://pickle-tech.com/install.sh | bash -s -- --staging --invite 483920
 ```
 
-If Pickle emailed you an invite, open its link and copy the command its page
-shows instead: it is the same command with `--invite` and a six-digit code,
-which your new project keeps so Claude can register you without asking for a
-code.
+The six-digit code works once, for 30 minutes; opening the link again gives
+a fresh one. Your new project keeps it, so Claude registers you without
+asking for a code. Pickle allows one strategist per email address. Without a
+code, the same command without `--invite ...` installs too, and a person at
+Pickle approves you after you register.
 
 `--staging` or `--prod` is required and chooses which Pickle your tools talk
 to; only staging is open now. Change it later with
@@ -106,12 +111,12 @@ through the rest:
 
 1. **Registering.** Claude asks how Pickle should reach your server (a
    tunnel suits most people). If you installed with the command from your
-   invite page, your project already has your invite code, and Pickle takes
-   your contact email from the invite. Otherwise Claude asks whether Pickle
-   emailed you an invite; if so, open its link again and give Claude the
-   six-digit code the page shows. Without an invite, Claude asks for your
-   contact email. A code works once and for 30 minutes, so it is fine to type it in
-   the chat. With an invite, Pickle approves you by itself once its checks
+   sign-up or invite link's page, your project already has your code, and
+   Pickle takes your contact email from the email that link came in.
+   Otherwise Claude asks whether Pickle emailed you a link; if so, open it
+   again and give Claude the six-digit code the page shows. Without one,
+   Claude suggests signing up, or asks for your contact email. A code works once and for 30 minutes, so it is fine to type it in
+   the chat. With a code, Pickle approves you by itself once its checks
    pass; without one, a person at Pickle approves you afterwards. Either way
    works.
 2. **Serving.** Right after registering, before you have any strategy,
@@ -123,7 +128,7 @@ through the rest:
    runs while your machine sleeps.
 3. **Approval.** As the server starts, Pickle checks it within seconds: that
    it can reach it and that your server answers its signed requests. With an
-   invite code you are approved then and there; without one, a person at
+   sign-up or invite code you are approved then and there; without one, a person at
    Pickle approves you, and you can carry on meanwhile.
 4. **Your first strategy.** Now the fun part: talk ideas through with
    Claude. Say what it should do, for example "keep 60% of the account in VTI

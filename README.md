@@ -8,7 +8,7 @@ or a terminal.
 curl -fsSL https://pickle-tech.com/install.sh | bash -s -- --staging
 ```
 
-Or start at [pickle-tech.com/get-started](https://pickle-tech.com/get-started/), then read the
+Or start at [pickle-tech.com/how-it-works](https://pickle-tech.com/how-it-works/), then read the
 [get-started guide](docs/get-started.md).
 
 ## What is here
@@ -16,7 +16,7 @@ Or start at [pickle-tech.com/get-started](https://pickle-tech.com/get-started/),
 | Path | What it is |
 | :- | :- |
 | [`install.sh`](install.sh) | The installer (`pickle-tech.com/install.sh` redirects to it on GitHub's `main`) |
-| [`site/`](site) | The pickle-tech.com website, including `/get-started/` (Cloudflare Pages) |
+| [`site/`](site) | The pickle-tech.com website, including `/how-it-works/` (Cloudflare Pages) |
 | [`docs/get-started.md`](docs/get-started.md) | The get-started guide |
 
 The `pickle` command is in the [`pickle-strategy-sdk`](https://pypi.org/project/pickle-strategy-sdk/)
@@ -58,7 +58,7 @@ so a merge to `main` publishes the installer.
 (project `pickle-tech`, production branch `main`, build output directory
 `site`) on `pickle-tech.com`. A merge to `main` publishes it, and each pull
 request gets a preview URL. `site/_redirects` sends the old `/get-pickle` to
-`/get-started/`.
+`/how-it-works/`.
 
 ## License
 

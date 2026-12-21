@@ -1,2 +1,5 @@
-/get-pickle /get-started/ 301
+/get-pickle /how-it-works/ 301
+/get-started /how-it-works/ 301
+/get-started/ /how-it-works/ 301
 /install.sh https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh 302
+/signup https://api-staging.pickle-tech.com/signup 302
