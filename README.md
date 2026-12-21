@@ -21,8 +21,10 @@ Or start at [pickle-tech.com/how-it-works](https://pickle-tech.com/how-it-works/
 
 The `pickle` command is in the [`pickle-strategy-sdk`](https://pypi.org/project/pickle-strategy-sdk/)
 package, and so is Pickle's Claude skill: `pickle new` writes it into each
-project's `.claude/skills/pickle/`, and `pickle status` refreshes it after an
-upgrade (ADR 0052 in PickleTech/pickle).
+project's `.claude/skills/pickle/`, and `pickle upgrade` brings the command and
+a project (its skill and its SDK) to the newest release (ADRs 0052 and 0071 in
+PickleTech/pickle). Run inside a project, the installer ends with
+`pickle upgrade --project` and makes no new one.
 
 ## Without the installer
 

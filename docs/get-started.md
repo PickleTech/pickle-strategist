@@ -45,8 +45,8 @@ doesn't start it. You can read the script first: [install.sh](../install.sh).
 
 In a terminal, the installer ends by asking for your strategist name: a short
 lowercase name such as `my-firm`. It makes the project in a new folder of that
-name, in the folder you ran it from. Press Enter to skip it (when you rerun
-the installer to upgrade, say). Without a terminal, as in CI, it asks nothing.
+name, in the folder you ran it from. Press Enter to skip it. Without a
+terminal, as in CI, it asks nothing.
 
 Last, it runs `pickle claude` in the project, which asks where to open it:
 in the Claude desktop app (macOS, recommended and already highlighted), with
@@ -101,8 +101,6 @@ my server, help me create my first strategy, and offer me a backtest of it."
 Type it yourself if you open the folder another way.
 
 The skill lives in the project, so both find it with nothing else to install.
-To upgrade, run the installer again; Claude refreshes the project's skill the
-next time it checks where you are.
 
 From here you work in plain conversation; there are no commands to learn.
 The project's skill, `pickle`, teaches Claude to drive the `pickle` command
@@ -162,6 +160,7 @@ pickle backtest [STRATEGY] --start 2021-01-01 --wait
 pickle deployments               # once approved
 pickle investors add "Pat Doe"   # a one-time link to send Pat
 pickle console                   # charts of backtests and live records
+pickle upgrade                   # the newest pickle, and this project brought up to it
 ```
 
 On your own public host instead of a tunnel, register with
@@ -170,6 +169,27 @@ commands take `--json`. `pickle --help` lists them all.
 
 If your key is ever exposed, `pickle key rotate` registers a new one, signed
 by the old. If you lose it, contact Pickle to replace it.
+
+## Upgrading
+
+Claude tells you when a newer Pickle is out, and asks before it upgrades. You
+can also ask it to ("upgrade Pickle"), or run this in your project:
+
+```sh
+pickle upgrade
+```
+
+It upgrades the `pickle` command, then your project: Pickle's skill and the
+SDK your strategies run on. It runs your tests on the new SDK and restarts
+your server only if they pass. `pickle status` shows the versions you have
+and the newest one.
+
+If your `pickle` is older than 0.22.8 it has no `upgrade` yet. Run the
+installer once more, in your project folder, without a code:
+
+```sh
+curl -fsSL https://pickle-tech.com/install.sh | bash -s -- --staging
+```
 
 ## Getting help
 

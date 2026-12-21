@@ -14,18 +14,19 @@
 #    a Mac with Homebrew, and says how to install whatever is still missing.
 # 3. In a terminal, asks for a strategist name and runs `pickle new` with it,
 #    which makes the project in the current folder, with Pickle's Claude skill
-#    inside it (and the invite code, with --invite). Enter skips it, so
-#    running the installer again to upgrade makes nothing; without a terminal
-#    (CI) it is skipped.
+#    inside it (and the invite code, with --invite). Enter skips it; without
+#    a terminal (CI) it is skipped.
 # 4. Then runs `pickle claude`, which asks where to open the project: the
 #    Claude desktop app (macOS), `claude` in this terminal, or not now.
 #
 # It needs no Claude to run, and starts one only if you pick one.
 #
-# Running it again upgrades everything; each project picks up the new skill
-# the next time Claude runs `pickle status` there. It never asks for a
-# password and never writes outside your home directory and the project
-# folder you name.
+# Running it again upgrades the pickle command. Run inside a project, it
+# makes no new one: it ends with `pickle upgrade --project`, which brings
+# that project's skill and SDK to the new command. Once installed,
+# `pickle upgrade` in a project does both, with no installer. It never asks
+# for a password and never writes outside your home directory and the
+# project folder you name.
 #
 # Settings, for testing or pinning (all optional):
 #   PICKLE_SDK_SPEC        what `uv tool install` installs (default: pickle-strategy-sdk)
@@ -118,11 +119,31 @@ TEXT
 
   # 3. A project. The script itself is piped into bash, so the questions read
   # the terminal directly; with none, as in CI, there is nothing to ask.
-  if [ "${PICKLE_SKIP_PROJECT:-0}" != "1" ] && { : </dev/tty; } 2>/dev/null; then
+  if in_project; then
+    upgrade_project
+  elif [ "${PICKLE_SKIP_PROJECT:-0}" != "1" ] && { : </dev/tty; } 2>/dev/null; then
     offer_project
   else
     printf '\nStart a project with: pickle new my-firm%s\n' "${INVITE_CODE:+ --invite ${INVITE_CODE}}"
+    printf '%s\n' "${UPGRADE_HINT}"
   fi
+}
+
+# Whether this folder, or one above it, is a Pickle project.
+in_project() {
+  local directory="${PWD}"
+  while [ -n "${directory}" ] && [ "${directory}" != "/" ]; do
+    [ -f "${directory}/pickle.toml" ] && return 0
+    directory="$(dirname "${directory}")"
+  done
+  return 1
+}
+
+# The command is new now; bring this project's skill and SDK to it.
+upgrade_project() {
+  printf '\nThis folder is a Pickle project, so no new one is made. Upgrading it:\n\n'
+  pickle upgrade --project </dev/null ||
+    printf '\nThat did not finish. Once it is fixed, run: pickle upgrade\n'
 }
 
 # The other programs a project needs (pickle status checks the same ones).
@@ -156,6 +177,7 @@ offer_project() {
   IFS= read -r name </dev/tty || name=""
   if [ -z "${name}" ]; then
     printf '\nSkipped. Later: pickle new my-firm%s\n' "${INVITE_CODE:+ --invite ${INVITE_CODE}}"
+    printf '%s\n' "${UPGRADE_HINT}"
     return 0
   fi
   if ! pickle new "${name}" ${INVITE_CODE:+--invite "${INVITE_CODE}"} </dev/null; then
@@ -189,4 +211,5 @@ need() {
 }
 
 PATH_BEFORE_INSTALL="${PATH}"
+UPGRADE_HINT='To upgrade a project you already have, run in its folder: pickle upgrade'
 main "$@"
