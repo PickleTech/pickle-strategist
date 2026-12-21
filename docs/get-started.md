@@ -49,9 +49,9 @@ name, in the folder you ran it from. Press Enter to skip it (when you rerun
 the installer to upgrade, say). Without a terminal, as in CI, it asks nothing.
 
 Last, it runs `pickle claude` in the project, which asks where to open it:
-with `claude` in this terminal, in the Claude desktop app (macOS), or not now.
-Move with the arrow keys and press Enter (or press a choice's number; Esc is
-not now). If you pick one, the next step is already done: just talk in the
+in the Claude desktop app (macOS, recommended and already highlighted), with
+`claude` in this terminal, or not now. Move with the arrow keys and press
+Enter (or press a choice's number; Esc is not now). If you pick one, the next step is already done: just talk in the
 terminal, or confirm the folder and press Enter in the desktop app.
 
 You can also do it yourself at any time:
