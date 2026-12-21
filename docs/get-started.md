@@ -97,8 +97,8 @@ skip it.
   for you.
 
 The first message is "Set me up as a Pickle strategist: register me, start
-my server, and help me create my first strategy." Type it yourself if you open
-the folder another way.
+my server, help me create my first strategy, and offer me a backtest of it."
+Type it yourself if you open the folder another way.
 
 The skill lives in the project, so both find it with nothing else to install.
 To upgrade, run the installer again; Claude refreshes the project's skill the
