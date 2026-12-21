@@ -56,9 +56,12 @@ so a merge to `main` publishes the installer.
 
 `site/` is static HTML with no build step, served by Cloudflare Pages
 (project `pickle-tech`, production branch `main`, build output directory
-`site`) on `pickle-tech.com`. A merge to `main` publishes it, and each pull
-request gets a preview URL. `site/_redirects` sends the old `/get-pickle` to
-`/how-it-works/`.
+`site`) on `pickle-tech.com` and, as the staging twin, `staging.pickle-tech.com`
+(the same build; Pickle's ADR 0068). A merge to `main` publishes it, and each
+pull request gets a preview URL. `site/_redirects` sends the old `/get-pickle`
+to `/how-it-works/`, and `/sign-up` to the sign-up form at
+`app-staging.pickle-tech.com/sign-up`: there is no production yet, so both
+sites sign people up on staging.
 
 ## License
 
