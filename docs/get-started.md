@@ -16,7 +16,7 @@ You need macOS or Linux (Windows: use WSL), and Claude Code in either form:
 the [Claude desktop app](https://claude.ai/download)'s Code tab, or
 [Claude Code](https://code.claude.com/docs/en/setup) in a terminal.
 
-[Sign up](https://pickle-tech.com/signup) with your email address. Pickle
+[Sign up](https://pickle-tech.com/sign-up) with your email address. Pickle
 emails you a link (or, if Pickle invited you, you have one already). Its page
 shows one command; run it in a terminal, in the folder where you want your
 project:
