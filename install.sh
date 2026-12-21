@@ -17,8 +17,8 @@
 #    inside it (and the invite code, with --invite). Enter skips it, so
 #    running the installer again to upgrade makes nothing; without a terminal
 #    (CI) it is skipped.
-# 4. Then runs `pickle claude`, which asks where to open the project: `claude`
-#    in this terminal, the Claude desktop app (macOS), or not now (Enter).
+# 4. Then runs `pickle claude`, which asks where to open the project: the
+#    Claude desktop app (macOS), `claude` in this terminal, or not now.
 #
 # It needs no Claude to run, and starts one only if you pick one.
 #
