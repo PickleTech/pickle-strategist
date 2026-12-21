@@ -131,8 +131,8 @@ through the rest:
    drift threshold as a setting". Claude adds it with a title that says so,
    such as "60/40 VTI/BND rebalance", writes it, runs the checks and restarts
    the server so Pickle picks it up (it restarts it after every change to
-   your code). Then Claude offers a first backtest. Ask Claude "where am I?"
-   at any time.
+   your code). Then Claude asks whether you want a backtest of it, as it does
+   after every new strategy. Ask Claude "where am I?" at any time.
 5. **After approval.** Ask Claude to try a strategy in Pickle's sandbox, to
    backtest it over history, or to add an investor. An investor gets a
    one-time link where they enter their own IBKR paper login. You never handle
