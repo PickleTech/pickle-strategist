@@ -5,7 +5,7 @@ Everything a strategist installs to write, test, serve and register
 or a terminal.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging
+curl -fsSL https://pickle-tech.com/install.sh | bash -s -- --staging
 ```
 
 Or start at [pickle-tech.com/get-started](https://pickle-tech.com/get-started/), then read the
@@ -15,7 +15,7 @@ Or start at [pickle-tech.com/get-started](https://pickle-tech.com/get-started/),
 
 | Path | What it is |
 | :- | :- |
-| [`install.sh`](install.sh) | The installer (served from GitHub at `raw.githubusercontent.com/.../main/install.sh`) |
+| [`install.sh`](install.sh) | The installer (`pickle-tech.com/install.sh` redirects to it on GitHub's `main`) |
 | [`site/`](site) | The pickle-tech.com website, including `/get-started/` (Cloudflare Pages) |
 | [`docs/get-started.md`](docs/get-started.md) | The get-started guide |
 
@@ -50,8 +50,9 @@ server, or `$PICKLE_STAGING_SSH`), everything staging holds for the `e2e-*`
 name, via `pickle-admin strategist remove`. Without it all of that stays; `--cleanup-only e2e-NNNN` removes an
 earlier run's leftovers.
 
-The install command fetches `install.sh` straight from `main` on GitHub, so a
-merge to `main` publishes the installer.
+The install command fetches `https://pickle-tech.com/install.sh`, which
+`site/_redirects` sends to `install.sh` on `main` at raw.githubusercontent.com,
+so a merge to `main` publishes the installer.
 
 `site/` is static HTML with no build step, served by Cloudflare Pages
 (project `pickle-tech`, production branch `main`, build output directory

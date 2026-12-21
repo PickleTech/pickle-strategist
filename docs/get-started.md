@@ -18,7 +18,7 @@ the [Claude desktop app](https://claude.ai/download)'s Code tab, or
 terminal, in the folder where you want your project:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging
+curl -fsSL https://pickle-tech.com/install.sh | bash -s -- --staging
 ```
 
 If Pickle emailed you an invite, open its link and copy the command its page
