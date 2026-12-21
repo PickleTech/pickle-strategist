@@ -4,7 +4,9 @@
 #   curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging
 #
 # --staging or --prod is required: it chooses which Pickle the tools talk to
-# (`pickle environment`). Production is not open yet.
+# (`pickle environment`). Production is not open yet. --invite CODE is the
+# six-digit code an emailed invite's page puts in the command; the new project
+# keeps it, so registering needs no code.
 #
 # 1. Installs uv (https://docs.astral.sh/uv/) if it is missing.
 # 2. Installs the pickle command (PyPI: pickle-strategy-sdk) as a uv tool,
@@ -12,8 +14,9 @@
 #    a Mac with Homebrew, and says how to install whatever is still missing.
 # 3. In a terminal, asks for a strategist name and runs `pickle new` with it,
 #    which makes the project in the current folder, with Pickle's Claude skill
-#    inside it. Enter skips it, so running the installer again to upgrade
-#    makes nothing; without a terminal (CI) it is skipped.
+#    inside it (and the invite code, with --invite). Enter skips it, so
+#    running the installer again to upgrade makes nothing; without a terminal
+#    (CI) it is skipped.
 # 4. Then runs `pickle claude`, which asks where to open the project: `claude`
 #    in this terminal, the Claude desktop app (macOS), or not now (Enter).
 #
@@ -35,11 +38,17 @@ main() {
 
   local sdk_spec="${PICKLE_SDK_SPEC:-pickle-strategy-sdk}"
   local environment=""
+  INVITE_CODE=""
 
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --staging) environment="staging" ;;
       --prod | --production) environment="prod" ;;
+      --invite)
+        [ "$#" -ge 2 ] || fail "--invite needs the code from your invite page"
+        INVITE_CODE="$2"
+        shift
+        ;;
       -h | --help)
         usage
         return 0
@@ -49,6 +58,9 @@ $(usage)" ;;
     esac
     shift
   done
+  case "${INVITE_CODE}" in
+    *[!A-Za-z0-9_-]*) fail "that invite code looks wrong; copy the command from your invite page again" ;;
+  esac
   if [ -z "${environment}" ]; then
     fail "choose which Pickle to use: --staging or --prod.
 $(usage)"
@@ -109,7 +121,7 @@ TEXT
   if [ "${PICKLE_SKIP_PROJECT:-0}" != "1" ] && { : </dev/tty; } 2>/dev/null; then
     offer_project
   else
-    printf '\nStart a project with: pickle new my-firm\n'
+    printf '\nStart a project with: pickle new my-firm%s\n' "${INVITE_CODE:+ --invite ${INVITE_CODE}}"
   fi
 }
 
@@ -143,10 +155,10 @@ offer_project() {
   printf 'Your short lowercase strategist name (such as my-firm), or Enter to skip: '
   IFS= read -r name </dev/tty || name=""
   if [ -z "${name}" ]; then
-    printf '\nSkipped. Later: pickle new my-firm\n'
+    printf '\nSkipped. Later: pickle new my-firm%s\n' "${INVITE_CODE:+ --invite ${INVITE_CODE}}"
     return 0
   fi
-  if ! pickle new "${name}" </dev/null; then
+  if ! pickle new "${name}" ${INVITE_CODE:+--invite "${INVITE_CODE}"} </dev/null; then
     printf '\nThat did not work; try again with: pickle new NAME\n'
     return 0
   fi
@@ -159,10 +171,11 @@ say() { printf '==> %s\n' "$*"; }
 
 usage() {
   cat <<'TEXT'
-Usage: curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging|--prod
+Usage: curl -fsSL https://raw.githubusercontent.com/PickleTech/pickle-strategist/main/install.sh | bash -s -- --staging|--prod [--invite CODE]
 
-  --staging   use Pickle staging (paper accounts; open now)
-  --prod      use Pickle production (not open yet)
+  --staging      use Pickle staging (paper accounts; open now)
+  --prod         use Pickle production (not open yet)
+  --invite CODE  the code from your invite page, kept in the new project
 TEXT
 }
 
