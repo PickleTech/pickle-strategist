@@ -156,7 +156,7 @@ pickle server start --tunnel     # serve in the background (or --public-host HOS
 pickle server restart            # after every change to a strategy's code
 pickle server logs | status | stop
 pickle sandbox [STRATEGY]        # Pickle calls it with a fake account
-pickle backtest [STRATEGY] --start 2021-01-01 --wait
+pickle backtest [STRATEGY ...] --start 2021-01-01 --wait   # several run at once, in one table
 pickle deployments               # once approved
 pickle investors add "Pat Doe"   # a one-time link to send Pat
 pickle console                   # charts of backtests and live records
